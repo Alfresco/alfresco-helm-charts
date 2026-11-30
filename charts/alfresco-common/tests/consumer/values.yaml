@@ -17,3 +17,11 @@ container: {}
 activemq:
   enabled: false
   url: ""
+
+persistence:
+  test_pvc: false
+  service: {}
+  config: {}
+
+ats:
+  sample_url: ""

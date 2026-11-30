@@ -3,6 +3,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: jdbc
+  namespace: {{ .Release.Namespace }}
 data:
   rdbms: {{ include "alfresco-common.db.rdbms" .Values.jdbc.url | quote }}
   hostname: {{ include "alfresco-common.db.hostname" .Values.jdbc.url | quote }}

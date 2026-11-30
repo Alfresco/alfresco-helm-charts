@@ -2,6 +2,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: security
+  namespace: {{ .Release.Namespace }}
 spec:
 {{- include "alfresco-common.component-pod-security-context" .Values.pod }}
   containers:
@@ -13,6 +14,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: security-aliases
+  namespace: {{ .Release.Namespace }}
 data:
   default_pod: {{ include "default-pod-security-context" . | fromYaml | toJson | quote }}
   default_container: {{ include "default-security-context" . | fromYaml | toJson | quote }}
