@@ -94,8 +94,14 @@ jobs:
             echo "No charts changed"
           fi
 
-          # The lint job also tests the alfresco-common consumer chart, the install job does not
-          lint_charts=$(printf '%s\n%s' "$charts" "$COMMON_TEST_CHART")
+          # The lint job also tests the alfresco-common consumer chart, the install job does not.
+          # Only add it on full runs or when the library itself changed.
+          lint_charts="$charts"
+          if [[ "$TEST_ALL_CHARTS" == "true" ]] \
+            || echo "${{ steps.pr-changes.outputs.all_changed_files }}" | grep -qE '^(test-deps\.yaml|codecov\.yml)$' \
+            || echo "${{ steps.pr-changes.outputs.all_changed_files }}" | grep -qE '(^|[[:space:]])charts/alfresco-common/'; then
+            lint_charts=$(printf '%s\n%s' "$charts" "$COMMON_TEST_CHART")
+          fi
 
           echo "lint-matrix=$(echo "$lint_charts" | jq -R -s -c 'split("\n") | map(select(length > 0))')" >> $GITHUB_OUTPUT
 

@@ -418,7 +418,7 @@ Common causes:
 - Chart.yaml version not bumped
 - Invalid YAML syntax
 - Missing required fields in Chart.yaml
-- Unit tests failing
+- `helm template` or `yamllint` failing on the rendered chart
 
 ### "helm unittest failed"
 Your changes broke existing tests. Review tests/ directory and either fix code or update tests if behavior change is intentional.
