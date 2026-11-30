@@ -17,25 +17,3 @@ container: {}
 activemq:
   enabled: false
   url: ""
-
-utils:
-  enabled: false
-  requiredEnabled: false
-  noNamespace: false
-  cm:
-    name: ""
-    keys: {}
-  secret:
-    name: ""
-    keys: {}
-  inline: {}
-  key: ""
-  configKey: cfg
-  cfg:
-    existingConfigMap:
-      name: ""
-      keys: {}
-    existingSecret:
-      name: ""
-      keys: {}
-  path: ""

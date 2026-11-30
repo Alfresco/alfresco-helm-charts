@@ -41,6 +41,32 @@ tests:
     asserts:
       - equal: {path: data.external_url, value: https://chart.example.com}
 
+  - it: should split known_urls on whitespace and drop empty items
+    set:
+      known_urls: "https://one.example.com  http://two.example.com, ,"
+    asserts:
+      - equal: {path: data.known_urls, value: '{"known_urls":["https://one.example.com","http://two.example.com"]}'}
+
+  - it: should fail when no known URL is left after parsing
+    set:
+      known_urls: " , "
+    asserts:
+      - failedTemplate:
+          errorPattern: No valid URLs found
+
+  - it: should work when global is missing
+    set:
+      global: null
+    asserts:
+      - equal: {path: data.external_url, value: http://localhost}
+
+  - it: should strip the trailing slash from CSRF referer and origin
+    set:
+      known_urls: https://a.example.com/,https://b.example.com/app/
+    asserts:
+      - equal: {path: data.csrf_referer, value: 'https://a.example.com/.*\|https://b.example.com/app/.*'}
+      - equal: {path: data.csrf_origin, value: 'https://a.example.com\|https://b.example.com'}
+
   - it: should fail when a known URL has no scheme
     set:
       known_urls: example.com
