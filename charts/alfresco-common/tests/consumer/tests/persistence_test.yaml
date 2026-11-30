@@ -139,3 +139,43 @@ tests:
       - equal:
           path: metadata.annotations["annotation.key"]
           value: local-value
+
+  - it: should render without annotations, access modes or storage class
+    set:
+      persistence:
+        test_pvc: true
+        service:
+          name: my-service
+        config:
+          enabled: true
+    asserts:
+      - notExists: {path: metadata.annotations}
+      - notExists: {path: spec.accessModes}
+      - notExists: {path: spec.storageClassName}
+
+  - it: should render when global has no persistence
+    set:
+      persistence:
+        test_pvc: true
+        service:
+          name: my-service
+        config:
+          enabled: true
+      global:
+        other: value
+    asserts:
+      - notExists: {path: metadata.annotations}
+
+  - it: should render when global persistence has no annotations
+    set:
+      persistence:
+        test_pvc: true
+        service:
+          name: my-service
+        config:
+          enabled: true
+      global:
+        persistence:
+          other: value
+    asserts:
+      - notExists: {path: metadata.annotations}

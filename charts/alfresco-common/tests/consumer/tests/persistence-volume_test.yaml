@@ -1,0 +1,75 @@
+---
+suite: test persistence volume helpers
+templates:
+  - persistence-volume.yaml
+set:
+  persistence:
+    volume_test: true
+    service:
+      name: my-service
+tests:
+  - it: should use a PVC named after the default storage class when enabled
+    set:
+      persistence.config.enabled: true
+    asserts:
+      - equal:
+          path: data.volume
+          value: '[{"name":"data","persistentVolumeClaim":{"claimName":"my-service-default-pvc"}}]'
+
+  - it: should use the storage class in the PVC name
+    set:
+      persistence.config:
+        enabled: true
+        storageClass: fast-ssd
+    asserts:
+      - equal:
+          path: data.volume
+          value: '[{"name":"data","persistentVolumeClaim":{"claimName":"my-service-fast-ssd-pvc"}}]'
+
+  - it: should prefer an existing claim
+    set:
+      persistence.config:
+        enabled: true
+        existingClaim: my-claim
+    asserts:
+      - equal:
+          path: data.volume
+          value: '[{"name":"data","persistentVolumeClaim":{"claimName":"my-claim"}}]'
+
+  - it: should use an emptyDir with the default size when disabled
+    set:
+      persistence.config.enabled: false
+    asserts:
+      - equal:
+          path: data.volume
+          value: '[{"emptyDir":{"sizeLimit":"20Gi"},"name":"data"}]'
+
+  - it: should use the given base size for the emptyDir
+    set:
+      persistence.config:
+        enabled: false
+        baseSize: 5Gi
+    asserts:
+      - equal:
+          path: data.volume
+          value: '[{"emptyDir":{"sizeLimit":"5Gi"},"name":"data"}]'
+
+  - it: should keep the legacy data_volume name working
+    set:
+      persistence.config:
+        enabled: true
+        storageClass: fast-ssd
+    asserts:
+      - equal:
+          path: data.volume_alias
+          value: '[{"name":"data","persistentVolumeClaim":{"claimName":"my-service-fast-ssd-pvc"}}]'
+
+  - it: should keep the legacy component_pvc name working
+    set:
+      persistence.config:
+        enabled: true
+        storageClass: fast-ssd
+    asserts:
+      - equal:
+          path: data.pvc_alias
+          value: '{"apiVersion":"v1","kind":"PersistentVolumeClaim","metadata":{"name":"my-service-fast-ssd-pvc"},"spec":{"resources":{"requests":{"storage":"20Gi"}},"storageClassName":"fast-ssd","volumeMode":"Filesystem"}}'

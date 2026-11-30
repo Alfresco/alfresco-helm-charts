@@ -20,6 +20,7 @@ activemq:
 
 persistence:
   test_pvc: false
+  volume_test: false
   service: {}
   config: {}
 
