@@ -203,6 +203,13 @@ jobs:
       - name: Generate coverage report
         run: helm unittest ${{ matrix.chart }} --color=auto --coverage-file ${{ matrix.chart }}/coverage.xml --coverage-format cobertura
 
+      - name: Map consumer coverage paths to the library sources
+        if: matrix.chart == env.COMMON_TEST_CHART
+        run: >-
+          sed -i
+          's#charts/alfresco-common/tests/consumer/charts/alfresco-common/templates/#charts/alfresco-common/templates/#g'
+          ${{ matrix.chart }}/coverage.xml
+
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
