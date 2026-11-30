@@ -21,7 +21,7 @@ Usage: include "alfresco-common.known.urls" .
 {{- range $known_urls }}
   {{- $trimmed := trim . }}
   {{- if not (or (hasPrefix "http://" $trimmed) (hasPrefix "https://" $trimmed)) }}
-    {{- fail "provided known_urls MUST start with a scheme (http :// or https://)" }}
+    {{- fail (printf "provided known_urls MUST start with a scheme (http :// or https://): %q" $trimmed) }}
   {{- end }}
   {{- $normalized = append $normalized $trimmed }}
 {{- end }}

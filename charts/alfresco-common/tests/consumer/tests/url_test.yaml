@@ -74,6 +74,13 @@ tests:
       - failedTemplate:
           errorPattern: MUST start with a scheme
 
+  - it: should name the offending known URL in the scheme error
+    set:
+      known_urls: https://one.example.com,two.example.com,https://three.example.com
+    asserts:
+      - failedTemplate:
+          errorPattern: 'MUST start with a scheme.*"two.example.com"'
+
   - it: should fail when only some known URLs have a scheme
     set:
       known_urls: https://one.example.com,two.example.com
