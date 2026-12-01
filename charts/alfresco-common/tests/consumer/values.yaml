@@ -21,8 +21,13 @@ activemq:
 persistence:
   test_pvc: false
   volume_test: false
+  test_annotations_mutation: false
   service: {}
   config: {}
 
 ats:
   sample_url: ""
+
+security: {}
+
+known_urls: ""

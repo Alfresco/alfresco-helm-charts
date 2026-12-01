@@ -7,15 +7,15 @@ Supported formats:
   - PostgreSQL: jdbc:postgresql://host:5432/database
   - MySQL: jdbc:mysql://host:3306/database
   - MariaDB: jdbc:mariadb://host:3306/database
-  - Oracle: jdbc:oracle:thin:@host:1521/service or jdbc:oracle:thin:@tcp(s)://host:1521/service
+  - Oracle: jdbc:oracle:thin:@host:1521/service, jdbc:oracle:thin:@//host:1521/service
+    or jdbc:oracle:thin:@tcp(s)://host:1521/service
   - SQL Server: jdbc:sqlserver://host;databaseName=database
 
 Known limitations (not currently supported, requires direct JDBC URL):
-  - Oracle service name URLs: jdbc:oracle:thin:@//host:1521/service
   - Oracle SID URLs: jdbc:oracle:thin:@host:1521:sid
   - Oracle multi-host URLs: jdbc:oracle:thin:@(DESCRIPTION=...)
   - Multi-host database clusters (e.g., jdbc:postgresql://h1:5432,h2:5432/db)
-  - IPv6 hosts in URL format (use serverName parameter for SQL Server)
+  - IPv6 hosts in SQL Server URLs (use serverName parameter)
 
 Usage: include "alfresco-common.jdbc.parser" "URL"
 
@@ -27,7 +27,7 @@ Usage: include "alfresco-common.jdbc.parser" "URL"
 {{- end }}
 {{- if hasPrefix "oracle:thin:@" $jdbc_url }}
   {{- $ora_url := trimPrefix "oracle:thin:" $jdbc_url }}
-  {{- $ora_url = (mustRegexReplaceAllLiteral "^@(tcps?://)?" $ora_url "oracle://") }}
+  {{- $ora_url = (mustRegexReplaceAllLiteral "^@(tcps?:)?(//)?" $ora_url "oracle://") }}
   {{- $jdbc_url = $ora_url }}
 {{- end }}
 {{- if hasPrefix "sqlserver://" $jdbc_url }}
@@ -39,17 +39,17 @@ Usage: include "alfresco-common.jdbc.parser" "URL"
     {{- $query = rest $query }}
   {{- end }}
   {{- $path := "" }}
+  {{- $params := list }}
   {{- range $query }}
     {{- if and (hasPrefix "serverName=" .) (empty $host) }}
       {{- $host = trimPrefix "serverName=" . }}
-      {{- $_ := mustWithout $query . }}
-    {{- end }}
-    {{- if hasPrefix "databaseName=" . }}
+    {{- else if hasPrefix "databaseName=" . }}
       {{- $path = trimPrefix "databaseName=" . }}
-      {{- $_ := mustWithout $query . }}
+    {{- else if not (empty .) }}
+      {{- $params = append $params . }}
     {{- end }}
   {{- end }}
-  {{- $ms_url := printf "sqlserver://%s/%s?%s" $host $path ($query | join "&") }}
+  {{- $ms_url := printf "sqlserver://%s/%s?%s" $host $path ($params | join "&") }}
   {{- $jdbc_url = $ms_url }}
 {{- end }}
 {{- $parsed_url := urlParse $jdbc_url }}
@@ -112,7 +112,9 @@ Usage: include "alfresco-common.db.hostname" "URL"
 
 */}}
 {{- define "alfresco-common.db.hostname" -}}
-{{- index (include "alfresco-common.jdbc.parser" . | fromJson) "jdbc" "hostname" }}
+{{- $hostname := index (include "alfresco-common.jdbc.parser" . | fromJson) "jdbc" "hostname" }}
+{{- /* urlParse drops the brackets of IPv6 hosts */ -}}
+{{- if contains ":" $hostname }}[{{ $hostname }}]{{ else }}{{ $hostname }}{{ end }}
 {{- end -}}
 
 {{/*
@@ -123,7 +125,8 @@ Usage: include "alfresco-common.db.port" "URL"
 */}}
 {{- define "alfresco-common.db.port" -}}
 {{- $socket := (index (include "alfresco-common.jdbc.parser" . | fromJson) "jdbc" "host") }}
-{{- if gt ($socket | splitList ":" | len) 1 }}
+{{- /* the port is the digits after the last colon, not part of an IPv6 address */ -}}
+{{- if regexMatch ":[0-9]+$" $socket }}
   {{- $socket | splitList ":" | last }}
 {{- else }}
   {{- template "alfresco-common.db.default.port" (index (include "alfresco-common.jdbc.parser" . | fromJson) "jdbc" "scheme") }}

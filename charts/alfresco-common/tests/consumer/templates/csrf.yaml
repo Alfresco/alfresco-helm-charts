@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: csrf
+  namespace: {{ .Release.Namespace }}
+data:
+  referer: {{ include "alfresco-common.csrf.referer" . | quote }}
+  origin: {{ include "alfresco-common.csrf.origin" . | quote }}
