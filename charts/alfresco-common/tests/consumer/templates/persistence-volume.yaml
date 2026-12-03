@@ -1,0 +1,13 @@
+{{- with .Values.persistence }}
+{{- if .volume_test }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: persistence-volume
+  namespace: {{ $.Release.Namespace }}
+data:
+  volume: {{ include "alfresco-common.data_volume" (dict "service" .service "persistence" .config) | fromYamlArray | toJson | quote }}
+  volume_alias: {{ include "data_volume" (dict "service" .service "persistence" .config) | fromYamlArray | toJson | quote }}
+  pvc_alias: {{ include "component_pvc" (dict "service" .service "persistence" .config "global" $.Values.global) | fromYaml | toJson | quote }}
+{{- end }}
+{{- end }}

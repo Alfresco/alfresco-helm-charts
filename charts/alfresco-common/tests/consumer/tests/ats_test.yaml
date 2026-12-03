@@ -1,0 +1,40 @@
+---
+suite: test ATS helpers
+templates:
+  - ats.yaml
+tests:
+  - it: should build ATS full URL with http
+    set:
+      ats.sample_url: http://ats.example.com
+    asserts:
+      - equal: {path: data.ats_fullurl, value: "http://ats.example.com/transform/config"}
+      - equal: {path: data.sfs_fullurl, value: "http://ats.example.com/alfresco/api/-default-/private/sfs/versions/1/file"}
+
+  - it: should build ATS full URL with https
+    set:
+      ats.sample_url: https://ats.example.com
+    asserts:
+      - equal: {path: data.ats_fullurl, value: "https://ats.example.com/transform/config"}
+      - equal: {path: data.sfs_fullurl, value: "https://ats.example.com/alfresco/api/-default-/private/sfs/versions/1/file"}
+
+  - it: should include port in ATS full URL
+    set:
+      ats.sample_url: https://ats.example.com:8080
+    asserts:
+      - equal: {path: data.ats_fullurl, value: "https://ats.example.com:8080/transform/config"}
+      - equal: {path: data.sfs_fullurl, value: "https://ats.example.com:8080/alfresco/api/-default-/private/sfs/versions/1/file"}
+
+  - it: should ignore trailing paths in input URL
+    set:
+      ats.sample_url: https://ats.example.com/some/path
+    asserts:
+      - equal: {path: data.ats_fullurl, value: "https://ats.example.com/transform/config"}
+      - equal: {path: data.sfs_fullurl, value: "https://ats.example.com/alfresco/api/-default-/private/sfs/versions/1/file"}
+
+
+  - it: should keep IPv6 brackets and port
+    set:
+      ats.sample_url: http://[::1]:8095
+    asserts:
+      - equal: {path: data.ats_fullurl, value: "http://[::1]:8095/transform/config"}
+      - equal: {path: data.sfs_fullurl, value: "http://[::1]:8095/alfresco/api/-default-/private/sfs/versions/1/file"}

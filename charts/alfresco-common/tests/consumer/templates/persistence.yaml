@@ -1,0 +1,3 @@
+{{- if .Values.persistence.test_pvc }}
+{{- include "alfresco-common.component_pvc" (dict "service" .Values.persistence.service "persistence" .Values.persistence.config "global" .Values.global) }}
+{{- end }}

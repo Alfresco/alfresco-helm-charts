@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ats
+  namespace: {{ .Release.Namespace }}
+data:
+  {{- if .Values.ats.sample_url }}
+  ats_fullurl: {{ include "alfresco-common.ats.fullurl" .Values.ats.sample_url | quote }}
+  sfs_fullurl: {{ include "alfresco-common.sfs.fullurl" .Values.ats.sample_url | quote }}
+  {{- end }}
