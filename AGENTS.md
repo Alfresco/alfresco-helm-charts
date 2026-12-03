@@ -51,8 +51,8 @@ ct lint --config ct.yaml --charts charts/<chart-name>
 helm unittest --color charts/<chart-name>
 ```
 
-CI additionally generates Cobertura coverage per chart via `ct.yaml` and uploads
-it to Codecov under a per-chart flag. To reproduce the coverage report locally
+CI runs the unit tests once per chart in the `lint` job, generating Cobertura
+coverage and uploading it to Codecov under a per-chart flag. To reproduce the coverage report locally
 (requires a `main`-built plugin, see the coverage note above):
 ```bash
 helm unittest charts/<chart-name> --coverage-file charts/<chart-name>/coverage.xml --coverage-format cobertura
@@ -81,7 +81,12 @@ pre-commit run --all-files
 
 **Important Notes:**
 - **Always run tests in the order above** before committing changes
-- The `alfresco-common` chart is a library chart and cannot be tested directly
+- The `alfresco-common` chart is a library chart and cannot be tested directly.
+  Its helpers are tested through the consumer chart in
+  `charts/alfresco-common/tests/consumer`, whose `Chart.lock` is not committed.
+  Run `helm dependency update charts/alfresco-common/tests/consumer` before
+  `helm unittest charts/alfresco-common/tests/consumer`, and again after each
+  helper change, as the dependency is a packaged copy of the library
 - Tests require the chart to have a `ci/default-values.yaml` file
 - Integration tests on KinD require Quay.io credentials (CI only)
 - Pre-commit hooks will automatically run on commit
