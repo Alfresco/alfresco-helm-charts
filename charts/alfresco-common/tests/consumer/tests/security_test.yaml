@@ -124,3 +124,29 @@ tests:
       - equal:
           path: data.component_container
           value: '{"securityContext":{"readOnlyRootFilesystem":true}}'
+
+  - it: should default pod security context when value is not a map
+    documentIndex: 0
+    set:
+      pod:
+        podSecurityContext: ""
+    asserts:
+      - equal:
+          path: spec.securityContext.runAsUser
+          value: 33099
+      - equal:
+          path: spec.securityContext.fsGroup
+          value: 1000
+
+  - it: should default container security context when value is not a map
+    documentIndex: 0
+    set:
+      container:
+        securityContext: ""
+    asserts:
+      - equal:
+          path: spec.containers[0].securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
