@@ -47,6 +47,14 @@ tests:
     asserts:
       - equal: {path: data.known_urls, value: '{"known_urls":["https://one.example.com","http://two.example.com"]}'}
 
+  - it: should trim whitespace around known_urls given as a list
+    set:
+      known_urls:
+        - "  https://one.example.com "
+        - "\thttp://two.example.com\t"
+    asserts:
+      - equal: {path: data.known_urls, value: '{"known_urls":["https://one.example.com","http://two.example.com"]}'}
+
   - it: should fail when no known URL is left after parsing
     set:
       known_urls: " , "
