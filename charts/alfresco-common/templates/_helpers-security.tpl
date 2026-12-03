@@ -38,12 +38,14 @@ Provide pod security context
 
 Usage: include "alfresco-common.component-pod-security-context" $.Values
 
-Takes a values map. Applies .podSecurityContext when non-empty, defaults otherwise.
+Takes a values map. Applies .podSecurityContext when it is a map, defaults when
+it is unset or null. An empty map ({}) is applied as is, which lets users opt
+out of the defaults. Charts must therefore default it to null, not {}.
 
 */}}
 {{- define "alfresco-common.component-pod-security-context" }}
   securityContext:
-{{- if .podSecurityContext }}
+{{- if kindIs "map" .podSecurityContext }}
   {{- .podSecurityContext | toYaml | nindent 4 }}
 {{- else }}
 {{- include "alfresco-common.default-pod-security-context" . }}
@@ -59,12 +61,14 @@ Provide container security context
 
 Usage: include "alfresco-common.component-security-context" $.Values
 
-Takes a values map. Applies .securityContext when non-empty, defaults otherwise.
+Takes a values map. Applies .securityContext when it is a map, defaults when
+it is unset or null. An empty map ({}) is applied as is, which lets users opt
+out of the defaults. Charts must therefore default it to null, not {}.
 
 */}}
 {{- define "alfresco-common.component-security-context" }}
   securityContext:
-{{- if .securityContext }}
+{{- if kindIs "map" .securityContext }}
   {{- .securityContext | toYaml | nindent 4 }}
 {{- else }}
 {{- include "alfresco-common.default-security-context" . }}

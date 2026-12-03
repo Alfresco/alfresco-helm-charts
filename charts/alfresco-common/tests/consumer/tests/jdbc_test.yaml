@@ -96,6 +96,35 @@ tests:
     asserts:
       - equal: {path: data.hostname, value: db.example.com}
 
+  - it: should drop serverName and databaseName from the sqlserver query
+    set:
+      jdbc.url: jdbc:sqlserver://;serverName=db.example.com;databaseName=alfresco;encrypt=true
+    asserts:
+      - equal: {path: data.hostname, value: db.example.com}
+      - equal: {path: data.path, value: /alfresco}
+      - equal: {path: data.query, value: encrypt=true}
+
+  - it: should keep serverName as a regular parameter when the host comes first
+    set:
+      jdbc.url: jdbc:sqlserver://db.example.com:1433;serverName=other.example.com;databaseName=alfresco;encrypt=true
+    asserts:
+      - equal: {path: data.hostname, value: db.example.com}
+      - equal: {path: data.path, value: /alfresco}
+      - equal: {path: data.query, value: serverName=other.example.com&encrypt=true}
+
+  - it: should drop empty entries from the sqlserver query
+    set:
+      jdbc.url: jdbc:sqlserver://db.example.com:1433;databaseName=alfresco;encrypt=true;;trustServerCertificate=true;
+    asserts:
+      - equal: {path: data.path, value: /alfresco}
+      - equal: {path: data.query, value: encrypt=true&trustServerCertificate=true}
+
+  - it: should render an empty query for a sqlserver URL with only the database name
+    set:
+      jdbc.url: jdbc:sqlserver://db.example.com:1433;databaseName=alfresco;
+    asserts:
+      - equal: {path: data.query, value: ""}
+
   - it: should prefer the given driver over the default one
     set:
       jdbc.url: jdbc:postgresql://db.example.com/alfresco

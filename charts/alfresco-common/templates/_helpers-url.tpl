@@ -30,8 +30,8 @@ Usage: include "alfresco-common.known.urls" .
 
 {{/*
 Build up CSRF referer with pipe-separated regex patterns.
-Note: Share image's substituter.sh uses sed with | as delimiter,
-so the pipe separator is escaped as \| in template output.
+Note: Share image's substituter.sh inserts the value with sed using | as
+delimiter, so the separator is the escaped \| (covered by unit tests).
 
 Usage: include "alfresco-common.csrf.referer" .
 
@@ -49,8 +49,8 @@ Usage: include "alfresco-common.csrf.referer" .
 
 {{/*
 Build up CSRF Origin with pipe-separated values.
-Note: Share image's substituter.sh uses sed with | as delimiter,
-so the pipe separator is escaped as \| in template output.
+Note: Share image's substituter.sh inserts the value with sed using | as
+delimiter, so the separator is the escaped \| (covered by unit tests).
 
 Usage: include "alfresco-common.csrf.origin" .
 

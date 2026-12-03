@@ -39,17 +39,17 @@ Usage: include "alfresco-common.jdbc.parser" "URL"
     {{- $query = rest $query }}
   {{- end }}
   {{- $path := "" }}
+  {{- $params := list }}
   {{- range $query }}
     {{- if and (hasPrefix "serverName=" .) (empty $host) }}
       {{- $host = trimPrefix "serverName=" . }}
-      {{- $_ := mustWithout $query . }}
-    {{- end }}
-    {{- if hasPrefix "databaseName=" . }}
+    {{- else if hasPrefix "databaseName=" . }}
       {{- $path = trimPrefix "databaseName=" . }}
-      {{- $_ := mustWithout $query . }}
+    {{- else if not (empty .) }}
+      {{- $params = append $params . }}
     {{- end }}
   {{- end }}
-  {{- $ms_url := printf "sqlserver://%s/%s?%s" $host $path ($query | join "&") }}
+  {{- $ms_url := printf "sqlserver://%s/%s?%s" $host $path ($params | join "&") }}
   {{- $jdbc_url = $ms_url }}
 {{- end }}
 {{- $parsed_url := urlParse $jdbc_url }}

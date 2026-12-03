@@ -2,15 +2,15 @@
 suite: test persistence helpers
 templates:
   - persistence.yaml
+set:
+  persistence:
+    test_pvc: true
+    service:
+      name: my-service
+    config:
+      enabled: true
 tests:
   - it: should create PVC with default storage class when persistence enabled
-    set:
-      persistence:
-        test_pvc: true
-        service:
-          name: my-service
-        config:
-          enabled: true
     asserts:
       - equal:
           path: kind
@@ -24,13 +24,7 @@ tests:
 
   - it: should use custom storage class when specified
     set:
-      persistence:
-        test_pvc: true
-        service:
-          name: my-service
-        config:
-          enabled: true
-          storageClass: fast-ssd
+      persistence.config.storageClass: fast-ssd
     asserts:
       - equal:
           path: metadata.name
@@ -41,13 +35,7 @@ tests:
 
   - it: should use custom base size for PVC
     set:
-      persistence:
-        test_pvc: true
-        service:
-          name: my-service
-        config:
-          enabled: true
-          baseSize: 50Gi
+      persistence.config.baseSize: 50Gi
     asserts:
       - equal:
           path: spec.resources.requests.storage
@@ -55,15 +43,9 @@ tests:
 
   - it: should apply access modes when specified
     set:
-      persistence:
-        test_pvc: true
-        service:
-          name: my-service
-        config:
-          enabled: true
-          accessModes:
-            - ReadWriteOnce
-            - ReadOnlyMany
+      persistence.config.accessModes:
+        - ReadWriteOnce
+        - ReadOnlyMany
     asserts:
       - equal:
           path: spec.accessModes[0]
@@ -73,13 +55,6 @@ tests:
           value: ReadOnlyMany
 
   - it: should use default Filesystem volume mode
-    set:
-      persistence:
-        test_pvc: true
-        service:
-          name: my-service
-        config:
-          enabled: true
     asserts:
       - equal:
           path: spec.volumeMode
@@ -87,13 +62,7 @@ tests:
 
   - it: should use custom volume mode when specified
     set:
-      persistence:
-        test_pvc: true
-        service:
-          name: my-service
-        config:
-          enabled: true
-          volumeMode: Block
+      persistence.config.volumeMode: Block
     asserts:
       - equal:
           path: spec.volumeMode
@@ -101,14 +70,8 @@ tests:
 
   - it: should merge annotations from persistence and global
     set:
-      persistence:
-        test_pvc: true
-        service:
-          name: my-service
-        config:
-          enabled: true
-          annotations:
-            persistence.io/key: local-value
+      persistence.config.annotations:
+        persistence.io/key: local-value
       global:
         persistence:
           annotations:
@@ -123,14 +86,8 @@ tests:
 
   - it: should prefer local annotations over global when keys overlap
     set:
-      persistence:
-        test_pvc: true
-        service:
-          name: my-service
-        config:
-          enabled: true
-          annotations:
-            annotation.key: local-value
+      persistence.config.annotations:
+        annotation.key: local-value
       global:
         persistence:
           annotations:
@@ -141,13 +98,6 @@ tests:
           value: local-value
 
   - it: should render without annotations, access modes or storage class
-    set:
-      persistence:
-        test_pvc: true
-        service:
-          name: my-service
-        config:
-          enabled: true
     asserts:
       - notExists: {path: metadata.annotations}
       - notExists: {path: spec.accessModes}
@@ -155,12 +105,6 @@ tests:
 
   - it: should render when global has no persistence
     set:
-      persistence:
-        test_pvc: true
-        service:
-          name: my-service
-        config:
-          enabled: true
       global:
         other: value
     asserts:
@@ -168,14 +112,23 @@ tests:
 
   - it: should render when global persistence has no annotations
     set:
-      persistence:
-        test_pvc: true
-        service:
-          name: my-service
-        config:
-          enabled: true
       global:
         persistence:
           other: value
     asserts:
       - notExists: {path: metadata.annotations}
+
+  - it: should not write the global annotations into the chart persistence annotations
+    documentIndex: 1
+    set:
+      persistence.test_annotations_mutation: true
+      persistence.config.annotations:
+        persistence.io/key: local-value
+      global:
+        persistence:
+          annotations:
+            persistence.io/global: global-value
+    asserts:
+      - equal:
+          path: data.annotations
+          value: '{"persistence.io/key":"local-value"}'

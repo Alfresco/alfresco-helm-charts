@@ -8,5 +8,7 @@ data:
   rdbms: {{ include "alfresco-common.db.rdbms" .Values.jdbc.url | quote }}
   hostname: {{ include "alfresco-common.db.hostname" .Values.jdbc.url | quote }}
   port: {{ include "alfresco-common.db.port" .Values.jdbc.url | quote }}
+  path: {{ index (include "alfresco-common.jdbc.parser" .Values.jdbc.url | fromJson) "jdbc" "path" | quote }}
+  query: {{ index (include "alfresco-common.jdbc.parser" .Values.jdbc.url | fromJson) "jdbc" "query" | quote }}
   driver: {{ include "alfresco-common.db.driver" (dict "url" .Values.jdbc.url "driver" .Values.jdbc.driver) | quote }}
 {{- end }}

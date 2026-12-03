@@ -1,0 +1,33 @@
+suite: test csrf helpers
+templates:
+  - csrf.yaml
+tests:
+  # The Share image entrypoint (substituter.sh) inserts the value with
+  # sed "s|<referer></referer>|<referer>$CSRF_FILTER_REFERER</referer>|", so the
+  # separator must be a backslash escaped pipe, not a plain one.
+  - it: should join several referers with an escaped pipe
+    set:
+      known_urls: https://a.example.com https://b.example.com/
+    asserts:
+      - equal:
+          path: data.referer
+          value: https://a.example.com/.*\|https://b.example.com/.*
+
+  - it: should join several origins with an escaped pipe
+    set:
+      known_urls: https://a.example.com https://b.example.com/
+    asserts:
+      - equal:
+          path: data.origin
+          value: https://a.example.com\|https://b.example.com
+
+  - it: should not add a separator for a single URL
+    set:
+      known_urls: https://a.example.com/
+    asserts:
+      - equal:
+          path: data.referer
+          value: https://a.example.com/.*
+      - equal:
+          path: data.origin
+          value: https://a.example.com

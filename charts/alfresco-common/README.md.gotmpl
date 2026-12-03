@@ -18,6 +18,21 @@ Please refer to the [documentation](https://github.com/Alfresco/acs-deployment/b
 
 {{ template "chart.sourcesSection" . }}
 
+## Security context helpers
+
+`alfresco-common.component-pod-security-context` and
+`alfresco-common.component-security-context` render the `podSecurityContext`
+and `securityContext` values of a component:
+
+| Value                  | Result                                              |
+|------------------------|-----------------------------------------------------|
+| unset or `null`        | the library defaults are applied                    |
+| a non-empty map        | the map is used instead of the defaults             |
+| `{}` (empty map)       | no security context at all, this opts out of the defaults |
+
+Charts using these helpers must therefore default the values to `null` (not
+`{}`) in their `values.yaml`, otherwise the defaults would never apply.
+
 {{ template "chart.requirementsSection" . }}
 
 {{ template "chart.valuesSection" . }}

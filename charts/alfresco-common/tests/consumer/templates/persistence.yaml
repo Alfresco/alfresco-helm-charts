@@ -1,3 +1,15 @@
 {{- if .Values.persistence.test_pvc }}
 {{- include "alfresco-common.component_pvc" (dict "service" .Values.persistence.service "persistence" .Values.persistence.config "global" .Values.global) }}
 {{- end }}
+{{- if .Values.persistence.test_annotations_mutation }}
+{{- /* Render the PVC first, then show what the helper left in the chart's own annotations */ -}}
+{{- $_ := include "alfresco-common.component_pvc" (dict "service" .Values.persistence.service "persistence" .Values.persistence.config "global" .Values.global) }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: persistence-annotations
+  namespace: {{ .Release.Namespace }}
+data:
+  annotations: {{ .Values.persistence.config.annotations | default dict | toJson | quote }}
+{{- end }}

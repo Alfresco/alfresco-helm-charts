@@ -28,6 +28,26 @@ tests:
             runAsUser: 1000
             fsGroup: 2000
 
+  - it: should apply an empty pod security context as is to opt out of the defaults
+    documentIndex: 0
+    set:
+      pod:
+        podSecurityContext: {}
+    asserts:
+      - equal:
+          path: spec.securityContext
+          value: {}
+
+  - it: should default the pod security context when it is null
+    documentIndex: 0
+    set:
+      pod:
+        podSecurityContext: null
+    asserts:
+      - equal:
+          path: spec.securityContext.runAsUser
+          value: 33099
+
   - it: should default the container security context
     documentIndex: 0
     asserts:
@@ -51,6 +71,26 @@ tests:
           path: spec.containers[0].securityContext
           value:
             readOnlyRootFilesystem: true
+
+  - it: should apply an empty container security context as is to opt out of the defaults
+    documentIndex: 0
+    set:
+      container:
+        securityContext: {}
+    asserts:
+      - equal:
+          path: spec.containers[0].securityContext
+          value: {}
+
+  - it: should default the container security context when it is null
+    documentIndex: 0
+    set:
+      container:
+        securityContext: null
+    asserts:
+      - equal:
+          path: spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
 
   - it: should keep the legacy helper names working with the defaults
     documentIndex: 1
@@ -84,3 +124,29 @@ tests:
       - equal:
           path: data.component_container
           value: '{"securityContext":{"readOnlyRootFilesystem":true}}'
+
+  - it: should default pod security context when value is not a map
+    documentIndex: 0
+    set:
+      pod:
+        podSecurityContext: ""
+    asserts:
+      - equal:
+          path: spec.securityContext.runAsUser
+          value: 33099
+      - equal:
+          path: spec.securityContext.fsGroup
+          value: 1000
+
+  - it: should default container security context when value is not a map
+    documentIndex: 0
+    set:
+      container:
+        securityContext: ""
+    asserts:
+      - equal:
+          path: spec.containers[0].securityContext.runAsNonRoot
+          value: true
+      - equal:
+          path: spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
