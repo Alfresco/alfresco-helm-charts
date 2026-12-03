@@ -74,8 +74,17 @@ jobs:
 
       - name: List changed charts and create matrix
         id: set-matrix
+        env:
+          CHANGED_FILES: ${{ steps.pr-changes.outputs.all_changed_files }}
         run: |
-          if [[ "$TEST_ALL_CHARTS" == "true" ]] || echo "${{ steps.pr-changes.outputs.all_changed_files }}" | grep -qE '^(test-deps\.yaml|codecov\.yml)$'; then
+          # Test every chart when forced, or when a file affecting all of them changed
+          run_all=false
+          if [[ "$TEST_ALL_CHARTS" == "true" ]] \
+            || grep -qE '(^|[[:space:]])(test-deps\.yaml|codecov\.yml)([[:space:]]|$)' <<< "$CHANGED_FILES"; then
+            run_all=true
+          fi
+
+          if [[ "$run_all" == "true" ]]; then
             charts=$(make list-charts)
           else
             charts=$(ct list-changed --config ct.yaml)
@@ -97,9 +106,8 @@ jobs:
           # The lint job also tests the alfresco-common consumer chart, the install job does not.
           # Only add it on full runs or when the library itself changed.
           lint_charts="$charts"
-          if [[ "$TEST_ALL_CHARTS" == "true" ]] \
-            || echo "${{ steps.pr-changes.outputs.all_changed_files }}" | grep -qE '^(test-deps\.yaml|codecov\.yml)$' \
-            || echo "${{ steps.pr-changes.outputs.all_changed_files }}" | grep -qE '(^|[[:space:]])charts/alfresco-common/'; then
+          if [[ "$run_all" == "true" ]] \
+            || grep -qE '(^|[[:space:]])charts/alfresco-common/' <<< "$CHANGED_FILES"; then
             lint_charts=$(printf '%s\n%s' "$charts" "$COMMON_TEST_CHART")
           fi
 
