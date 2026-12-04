@@ -35,3 +35,74 @@ tests:
       - equal:
           path: spec.ingressClassName
           value: local-ingress-class
+
+  - it: should render default host, path and backend
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-alfresco-adf-app
+      - notExists:
+          path: metadata.annotations
+      - notExists:
+          path: spec.tls
+      - equal:
+          path: spec.rules
+          value:
+            - host: chart-example.local
+              http:
+                paths:
+                  - path: /
+                    pathType: Prefix
+                    backend:
+                      service:
+                        name: RELEASE-NAME-alfresco-adf-app
+                        port:
+                          number: 8080
+
+  - it: should render annotations and the service port from values
+    set:
+      service.port: 9090
+      ingress.annotations:
+        nginx.ingress.kubernetes.io/proxy-body-size: 5g
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            nginx.ingress.kubernetes.io/proxy-body-size: 5g
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service.port.number
+          value: 9090
+
+  - it: should render TLS and multiple hosts and paths
+    set:
+      ingress:
+        tls:
+          - secretName: my-tls-secret
+            hosts:
+              - a.example.com
+              - b.example.com
+        hosts:
+          - host: a.example.com
+            paths:
+              - path: /a
+                pathType: Prefix
+              - path: /b
+                pathType: Exact
+          - host: b.example.com
+            paths:
+              - path: /
+                pathType: Prefix
+    asserts:
+      - equal:
+          path: spec.tls
+          value:
+            - secretName: my-tls-secret
+              hosts:
+                - a.example.com
+                - b.example.com
+      - lengthEqual:
+          path: spec.rules
+          count: 2
+      - equal:
+          path: spec.rules[0].http.paths[1].pathType
+          value: Exact
