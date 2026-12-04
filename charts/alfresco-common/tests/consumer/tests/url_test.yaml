@@ -104,6 +104,37 @@ tests:
       - equal: {path: data.external_port, value: "8443"}
       - equal: {path: data.external_url, value: "https://example.com:8443"}
 
+  - it: should use the default https port and the bare address for an IPv6 external URL without a port
+    set:
+      known_urls: https://[::1]
+    asserts:
+      - equal: {path: data.external_host, value: "::1"}
+      - equal: {path: data.external_port, value: "443"}
+      - equal: {path: data.external_scheme, value: https}
+      - equal: {path: data.external_url, value: "https://[::1]"}
+
+  - it: should use the default http port for an IPv6 external URL without a port
+    set:
+      known_urls: http://[2001:db8::1]
+    asserts:
+      - equal: {path: data.external_host, value: "2001:db8::1"}
+      - equal: {path: data.external_port, value: "80"}
+
+  - it: should use the port of an IPv6 external URL when it has one
+    set:
+      known_urls: https://[::1]:8443/alfresco
+    asserts:
+      - equal: {path: data.external_host, value: "::1"}
+      - equal: {path: data.external_port, value: "8443"}
+      - equal: {path: data.external_url, value: "https://[::1]:8443"}
+
+  - it: should handle an IPv4 external URL with and without a port
+    set:
+      known_urls: http://10.0.0.1:8080
+    asserts:
+      - equal: {path: data.external_host, value: 10.0.0.1}
+      - equal: {path: data.external_port, value: "8080"}
+
   - it: should keep the path in the CSRF referer but not in the origin
     set:
       known_urls: https://example.com:8443/alfresco
@@ -127,6 +158,35 @@ tests:
     asserts:
       - equal: {path: data.url_scheme, value: http}
       - equal: {path: data.url_port, value: "80"}
+
+  - it: should split an IPv6 URL with a port
+    set:
+      url.sample: https://[::1]:8443/some/path
+    asserts:
+      - equal: {path: data.url_host, value: "::1"}
+      - equal: {path: data.url_port, value: "8443"}
+      - equal: {path: data.url_path, value: /some/path}
+
+  - it: should default to port 443 for an https IPv6 URL without port
+    set:
+      url.sample: https://[::1]/some/path
+    asserts:
+      - equal: {path: data.url_host, value: "::1"}
+      - equal: {path: data.url_port, value: "443"}
+
+  - it: should default to port 80 for an http IPv6 URL without port
+    set:
+      url.sample: http://[2001:db8::1]
+    asserts:
+      - equal: {path: data.url_host, value: "2001:db8::1"}
+      - equal: {path: data.url_port, value: "80"}
+
+  - it: should handle an IPv4 URL with and without a port
+    set:
+      url.sample: http://10.0.0.1:8080/path
+    asserts:
+      - equal: {path: data.url_host, value: 10.0.0.1}
+      - equal: {path: data.url_port, value: "8080"}
 
   - it: should default to port 443 for an https URL without port
     set:
