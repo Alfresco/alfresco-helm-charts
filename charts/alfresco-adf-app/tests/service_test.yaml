@@ -12,3 +12,41 @@ tests:
           path: metadata.annotations
           content:
             service.beta.kubernetes.io/aws-load-balancer-internal: "true"
+
+  - it: should not render annotations by default
+    asserts:
+      - notExists:
+          path: metadata.annotations
+
+  - it: should render default service spec
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-alfresco-adf-app
+      - equal:
+          path: spec.type
+          value: ClusterIP
+      - equal:
+          path: spec.ports[0]
+          value:
+            port: 8080
+            targetPort: http
+            protocol: TCP
+            name: http
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/name: alfresco-adf-app
+            app.kubernetes.io/instance: RELEASE-NAME
+
+  - it: should render service type and port from values
+    set:
+      service.type: NodePort
+      service.port: 9090
+    asserts:
+      - equal:
+          path: spec.type
+          value: NodePort
+      - equal:
+          path: spec.ports[0].port
+          value: 9090

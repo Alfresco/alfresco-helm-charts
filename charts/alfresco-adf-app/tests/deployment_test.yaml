@@ -12,3 +12,259 @@ tests:
           path: spec.template.metadata.annotations
           content:
             alfresco-helm-charts.github.io/test: annotate-pods
+
+  - it: should not render pod annotations by default
+    asserts:
+      - notExists:
+          path: spec.template.metadata.annotations
+
+  - it: should render pod labels next to the common labels
+    set:
+      podLabels:
+        team: ecm
+    asserts:
+      - isSubset:
+          path: spec.template.metadata.labels
+          content:
+            team: ecm
+            app.kubernetes.io/name: alfresco-adf-app
+            app.kubernetes.io/instance: RELEASE-NAME
+
+  - it: should render default metadata, image and probes
+    set:
+      image.repository: quay.io/alfresco/alfresco-control-center
+      image.tag: 8.3.0
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-alfresco-adf-app
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: quay.io/alfresco/alfresco-control-center:8.3.0
+      - equal:
+          path: spec.template.spec.containers[0].imagePullPolicy
+          value: IfNotPresent
+      - equal:
+          path: spec.template.spec.containers[0].ports[0].containerPort
+          value: 8080
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: RELEASE-NAME-alfresco-adf-app
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 101
+
+  - it: should fall back to the chart appVersion when no image tag is set
+    chart:
+      appVersion: 1.2.3
+    set:
+      image.repository: example.com/adf
+      image.tag: ""
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: example.com/adf:1.2.3
+
+  - it: should render replicas, env and container port from values
+    set:
+      replicaCount: 3
+      service.port: 9090
+      env:
+        APP_CONFIG_AUTH_TYPE: BASIC
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 3
+      - equal:
+          path: spec.template.spec.containers[0].ports[0].containerPort
+          value: 9090
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: APP_CONFIG_AUTH_TYPE
+            value: BASIC
+
+  - it: should render volumes and volumeMounts when set
+    set:
+      volumes:
+        - name: config
+          configMap:
+            name: adf-config
+      volumeMounts:
+        - name: config
+          mountPath: /etc/config
+    asserts:
+      - equal:
+          path: spec.template.spec.volumes
+          value:
+            - name: config
+              configMap:
+                name: adf-config
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts
+          value:
+            - name: config
+              mountPath: /etc/config
+
+  - it: should not render volumes, scheduling constraints by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.volumes
+      - notExists:
+          path: spec.template.spec.containers[0].volumeMounts
+      - notExists:
+          path: spec.template.spec.nodeSelector
+      - notExists:
+          path: spec.template.spec.affinity
+      - notExists:
+          path: spec.template.spec.tolerations
+
+  - it: should render nodeSelector, affinity and tolerations when set
+    set:
+      nodeSelector:
+        disktype: ssd
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: zone
+                    operator: In
+                    values: [a]
+      tolerations:
+        - key: dedicated
+          operator: Exists
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+      - exists:
+          path: spec.template.spec.affinity.nodeAffinity
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: dedicated
+              operator: Exists
+
+  - it: should use the configured service account name
+    set:
+      serviceAccount.name: custom-sa
+    asserts:
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: custom-sa
+
+  - it: should use the default service account when none is created
+    set:
+      serviceAccount.create: false
+    asserts:
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: default
+
+  - it: should use the configured service account name when none is created
+    set:
+      serviceAccount.create: false
+      serviceAccount.name: existing-sa
+    asserts:
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: existing-sa
+
+  - it: should render image pull secrets from the global value
+    asserts:
+      - contains:
+          path: spec.template.spec.imagePullSecrets
+          content:
+            name: quay-registry-secret
+
+  - it: should honour nameOverride
+    set:
+      nameOverride: custom
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-custom
+      - equal:
+          path: spec.selector.matchLabels["app.kubernetes.io/name"]
+          value: custom
+
+  - it: should use the release name when it contains the chart name
+    release:
+      name: my-alfresco-adf-app
+    asserts:
+      - equal:
+          path: metadata.name
+          value: my-alfresco-adf-app
+
+  - it: should prefer fullnameOverride
+    set:
+      fullnameOverride: fully-custom
+    asserts:
+      - equal:
+          path: metadata.name
+          value: fully-custom
+
+  - it: should merge additional and global labels with chart ones taking precedence
+    set:
+      additionalLabels:
+        Product: local
+        Env: dev
+      global.additionalLabels:
+        Product: global
+        Region: eu
+    asserts:
+      - isSubset:
+          path: metadata.labels
+          content:
+            Product: local
+            Env: dev
+            Region: eu
+
+  - it: should apply the given pod and container security contexts instead of the defaults
+    set:
+      podSecurityContext:
+        runAsUser: 5
+        runAsGroup: 5
+      securityContext:
+        readOnlyRootFilesystem: true
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            runAsUser: 5
+            runAsGroup: 5
+            runAsNonRoot: true
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            readOnlyRootFilesystem: true
+
+  - it: should render chart level image pull secrets before the global one
+    set:
+      imagePullSecrets:
+        - name: my-secret
+    asserts:
+      - equal:
+          path: spec.template.spec.imagePullSecrets
+          value:
+            - name: my-secret
+            - name: quay-registry-secret
+
+  - it: should render the configured image pull policy
+    set:
+      image.pullPolicy: Always
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].imagePullPolicy
+          value: Always

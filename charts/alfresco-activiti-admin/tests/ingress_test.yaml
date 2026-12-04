@@ -2,6 +2,10 @@
 suite: test repository manifest
 templates:
   - ingress.yaml
+set:
+  database.url: jdbc:postgresql://database-aps:5432/activiti-admin
+  database.username: scot
+  database.password: tiger
 tests:
   - it: should render default ingress
     asserts:
@@ -57,3 +61,44 @@ tests:
             secretName: my-tls-secret
             hosts:
               - app.activiti.com
+
+  - it: should render default annotations and no TLS
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            nginx.ingress.kubernetes.io/proxy-body-size: 5g
+            nginx.ingress.kubernetes.io/affinity: cookie
+      - notExists:
+          path: spec.tls
+
+  - it: should not render annotations when empty
+    set:
+      ingress.annotations: null
+    asserts:
+      - notExists:
+          path: metadata.annotations
+
+  - it: should render the host and omit pathType when not set
+    set:
+      ingress.hosts:
+        - host: aps.example.com
+          paths:
+            - path: /admin
+    asserts:
+      - equal:
+          path: spec.rules[0].host
+          value: aps.example.com
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /admin
+      - notExists:
+          path: spec.rules[0].http.paths[0].pathType
+
+  - it: should render the service port in the backend
+    set:
+      service.externalPort: 8081
+    asserts:
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service.port.number
+          value: 8081

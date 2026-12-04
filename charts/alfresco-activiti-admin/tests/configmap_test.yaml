@@ -1,0 +1,100 @@
+---
+suite: test activiti admin env configmap
+templates:
+  - configmap.yaml
+set:
+  database.url: jdbc:postgresql://database-aps:5432/activiti-admin
+  database.username: scot
+  database.password: tiger
+tests:
+  - it: should render the default environment
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-alfresco-activiti-admin
+      - equal:
+          path: data
+          value:
+            ACTIVITI_ADMIN_REST_APP_HOST: http://localhost
+            ACTIVITI_ADMIN_REST_APP_PORT: "80"
+            ACTIVITI_ADMIN_REST_APP_USERNAME: admin@app.activiti.com
+            ACTIVITI_ADMIN_REST_APP_PASSWORD: admin
+
+  - it: should render extra environment variables and evaluate templates in them
+    set:
+      environment:
+        CUSTOM_VAR: custom
+        TEMPLATED_VAR: "{{ .Release.Name }}-suffix"
+    asserts:
+      - equal:
+          path: data.CUSTOM_VAR
+          value: custom
+      - equal:
+          path: data.TEMPLATED_VAR
+          value: RELEASE-NAME-suffix
+
+  - it: should render the REST app host without the ACTIVITI-5113 workaround
+    set:
+      environment.ACTIVITI_ADMIN_REST_APP_HOST: https://aps.example.com
+    asserts:
+      - equal:
+          path: data.ACTIVITI_ADMIN_REST_APP_HOST
+          value: https://aps.example.com
+
+  - it: should escape slashes in the REST app host with the ACTIVITI-5113 workaround
+    set:
+      workaround:
+        ACTIVITI-5113: true
+      environment.ACTIVITI_ADMIN_REST_APP_HOST: https://aps.example.com
+    asserts:
+      - equal:
+          path: data.ACTIVITI_ADMIN_REST_APP_HOST
+          value: https:\/\/aps.example.com
+
+  - it: should render no data when the environment is empty
+    set:
+      environment: null
+    asserts:
+      - isNullOrEmpty:
+          path: data
+
+  - it: should merge additional and global labels with chart ones taking precedence
+    set:
+      additionalLabels:
+        Product: local
+        Env: dev
+      global.additionalLabels:
+        Product: global
+        Region: eu
+    asserts:
+      - isSubset:
+          path: metadata.labels
+          content:
+            Product: local
+            Env: dev
+            Region: eu
+            app.kubernetes.io/component: alfresco-activiti-admin
+
+  - it: should honour nameOverride
+    set:
+      nameOverride: custom
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-custom
+
+  - it: should use the release name when it contains the chart name
+    release:
+      name: my-alfresco-activiti-admin
+    asserts:
+      - equal:
+          path: metadata.name
+          value: my-alfresco-activiti-admin
+
+  - it: should prefer fullnameOverride
+    set:
+      fullnameOverride: fully-custom
+    asserts:
+      - equal:
+          path: metadata.name
+          value: fully-custom
