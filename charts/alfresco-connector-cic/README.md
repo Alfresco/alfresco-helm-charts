@@ -5,7 +5,7 @@ parent: Charts Reference
 
 # alfresco-connector-cic
 
-![Version: 0.1.1](https://img.shields.io/badge/Version-0.1.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.0.3](https://img.shields.io/badge/AppVersion-1.0.3-informational?style=flat-square)
+![Version: 0.2.0-alpha.0](https://img.shields.io/badge/Version-0.2.0--alpha.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 1.0.3](https://img.shields.io/badge/AppVersion-1.0.3-informational?style=flat-square)
 
 A Helm chart for deploying Alfresco connector cic services
 
@@ -15,7 +15,7 @@ Checkout [alfresco-content-services chart's doc](https://github.com/Alfresco/acs
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://alfresco.github.io/alfresco-helm-charts/ | alfresco-common | 5.1.0 |
+| https://alfresco.github.io/alfresco-helm-charts/ | alfresco-common | 6.0.0-alpha.2 |
 
 ## Values
 
@@ -132,7 +132,7 @@ Checkout [alfresco-content-services chart's doc](https://github.com/Alfresco/acs
 | nucleusSync.strategy.rollingUpdate.maxSurge | int | `1` |  |
 | nucleusSync.strategy.rollingUpdate.maxUnavailable | int | `0` |  |
 | podAnnotations | object | `{}` |  |
-| podSecurityContext | object | `{}` |  |
+| podSecurityContext | string | `nil` |  |
 | repository.authGrantType | string | `nil` |  |
 | repository.authTokenUrl | string | `nil` |  |
 | repository.authType | string | `"basic"` |  |
@@ -154,7 +154,7 @@ Checkout [alfresco-content-services chart's doc](https://github.com/Alfresco/acs
 | repository.url | string | `nil` | URL of the Alfresco repository (e.g. http://alfresco:8080/alfresco) |
 | repository.username | string | `nil` |  |
 | repository.versionOverride | string | `nil` |  |
-| securityContext | object | `{}` |  |
+| securityContext | string | `nil` |  |
 | serviceAccount.annotations | object | `{}` |  |
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `"alfresco-connector-cic-sa"` |  |

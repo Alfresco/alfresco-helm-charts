@@ -147,9 +147,9 @@ serviceAccount:
 podAnnotations: {}
 podLabels: {}
 
-podSecurityContext: {}
+podSecurityContext: null
 
-securityContext: {}
+securityContext: null
 
 service:
   type: ClusterIP

@@ -103,7 +103,7 @@ podSecurityContext:
   runAsGroup: 1000
   fsGroup: 1000
 
-securityContext: {}
+securityContext: null
 
 service:
   type: ClusterIP

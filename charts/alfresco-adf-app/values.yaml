@@ -34,7 +34,7 @@ podSecurityContext:
   runAsGroup: 101
   runAsNonRoot: true
 
-securityContext: {}
+securityContext: null
 
 service:
   type: ClusterIP

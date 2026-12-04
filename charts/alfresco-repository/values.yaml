@@ -250,7 +250,7 @@ podSecurityContext:
   runAsUser: 33000
   runAsGroup: 1000
   fsGroup: 1000
-securityContext: {}
+securityContext: null
 service:
   name: repository
   type: ClusterIP
