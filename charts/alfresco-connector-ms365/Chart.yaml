@@ -6,5 +6,5 @@ version: 3.8.3
 appVersion: 2.1.5
 dependencies:
   - name: alfresco-common
-    version: 5.1.0
+    version: 6.0.0-alpha.1
     repository: https://alfresco.github.io/alfresco-helm-charts/
