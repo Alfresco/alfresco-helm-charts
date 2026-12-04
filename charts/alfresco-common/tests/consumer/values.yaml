@@ -31,3 +31,9 @@ ats:
 security: {}
 
 known_urls: ""
+
+serviceAccount:
+  create: false
+
+serviceaccount_test:
+  prefix: alfresco-common-consumer
