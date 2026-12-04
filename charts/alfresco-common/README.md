@@ -5,7 +5,7 @@ parent: Charts Reference
 
 # alfresco-common
 
-![Version: 6.0.0-alpha.2](https://img.shields.io/badge/Version-6.0.0--alpha.2-informational?style=flat-square) ![Type: library](https://img.shields.io/badge/Type-library-informational?style=flat-square)
+![Version: 6.0.0-alpha.3](https://img.shields.io/badge/Version-6.0.0--alpha.3-informational?style=flat-square) ![Type: library](https://img.shields.io/badge/Type-library-informational?style=flat-square)
 
 A helper subchart to avoid duplication in alfresco charts and set common
 external dependencies
