@@ -79,12 +79,13 @@ tests:
       - notExists:
           path: metadata.annotations
 
-  - it: should render the host and omit pathType when not set
+  - it: should render the configured host, path and pathType
     set:
       ingress.hosts:
         - host: aps.example.com
           paths:
             - path: /admin
+              pathType: Prefix
     asserts:
       - equal:
           path: spec.rules[0].host
@@ -92,8 +93,9 @@ tests:
       - equal:
           path: spec.rules[0].http.paths[0].path
           value: /admin
-      - notExists:
+      - equal:
           path: spec.rules[0].http.paths[0].pathType
+          value: Prefix
 
   - it: should render the service port in the backend
     set:
