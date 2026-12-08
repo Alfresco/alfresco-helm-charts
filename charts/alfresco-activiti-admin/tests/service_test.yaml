@@ -2,6 +2,10 @@
 suite: test activiti admin service
 templates:
   - service.yaml
+set:
+  database.url: jdbc:postgresql://database-aps:5432/activiti-admin
+  database.username: scot
+  database.password: tiger
 tests:
   - it: should render service annotations
     set:
@@ -12,3 +16,46 @@ tests:
           path: metadata.annotations
           content:
             service.beta.kubernetes.io/aws-load-balancer-internal: "true"
+
+  - it: should not render annotations by default
+    asserts:
+      - notExists:
+          path: metadata.annotations
+
+  - it: should render default service spec
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-alfresco-activiti-admin
+      - equal:
+          path: spec.type
+          value: ClusterIP
+      - equal:
+          path: spec.ports[0]
+          value:
+            port: 80
+            targetPort: 8080
+            name: activiti-admin
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/name: alfresco-activiti-admin
+            app.kubernetes.io/instance: RELEASE-NAME
+
+  - it: should render service type, ports and name from values
+    set:
+      service:
+        type: NodePort
+        externalPort: 8081
+        name: custom-port
+      image.internalPort: 9090
+    asserts:
+      - equal:
+          path: spec.type
+          value: NodePort
+      - equal:
+          path: spec.ports[0]
+          value:
+            port: 8081
+            targetPort: 9090
+            name: custom-port

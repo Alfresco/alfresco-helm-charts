@@ -23,3 +23,32 @@ tests:
     asserts:
       - hasDocuments:
           count: 0
+
+  - it: should prefix the url with jdbc when missing and render the default driver
+    set:
+      database.url: postgresql://database-aps:5432/activiti-admin
+    asserts:
+      - equal:
+          path: data.DATABASE_URL
+          value: jdbc:postgresql://database-aps:5432/activiti-admin
+      - exists:
+          path: data.DATABASE_DRIVER
+
+  - it: should render the configured driver
+    set:
+      database.url: jdbc:mysql://database-aps:3306/activiti-admin
+      database.driver: com.mysql.cj.jdbc.Driver
+    asserts:
+      - equal:
+          path: data.DATABASE_DRIVER
+          value: com.mysql.cj.jdbc.Driver
+
+  - it: should render common labels
+    set:
+      database.url: jdbc:postgresql://database-aps:5432/activiti-admin
+    asserts:
+      - isSubset:
+          path: metadata.labels
+          content:
+            app.kubernetes.io/name: alfresco-activiti-admin
+            app.kubernetes.io/instance: RELEASE-NAME

@@ -2,6 +2,10 @@
 suite: test repository manifest
 templates:
   - deployment.yaml
+set:
+  database.url: jdbc:postgresql://database-aps:5432/activiti-admin
+  database.username: scot
+  database.password: tiger
 tests:
   - it: should have basic metadata in place in deployment & default config
     asserts:
@@ -84,3 +88,241 @@ tests:
           path: spec.template.metadata.annotations
           content:
             alfresco-helm-charts.github.io/test: annotate-pods
+
+  - it: should render image, port and default resources
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: quay.io/alfresco/alfresco-process-services-admin:26.2.0
+      - equal:
+          path: spec.template.spec.containers[0].imagePullPolicy
+          value: IfNotPresent
+      - equal:
+          path: spec.template.spec.containers[0].ports[0].containerPort
+          value: 8080
+      - equal:
+          path: spec.template.spec.containers[0].resources.limits.memory
+          value: 2Gi
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 33007
+      - contains:
+          path: spec.template.spec.imagePullSecrets
+          content:
+            name: quay-registry-secret
+
+  - it: should render all probe settings from values
+    set:
+      image.internalPort: 9090
+      livenessProbe:
+        path: /activiti-admin/
+        initialDelaySeconds: 1
+        periodSeconds: 2
+        failureThreshold: 3
+        timeoutSeconds: 4
+      readinessProbe:
+        path: /activiti-admin/ready
+        initialDelaySeconds: 5
+        periodSeconds: 6
+        failureThreshold: 7
+        timeoutSeconds: 8
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe
+          value:
+            httpGet:
+              path: /activiti-admin/
+              port: 9090
+            initialDelaySeconds: 1
+            periodSeconds: 2
+            failureThreshold: 3
+            timeoutSeconds: 4
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe
+          value:
+            httpGet:
+              path: /activiti-admin/ready
+              port: 9090
+            initialDelaySeconds: 5
+            periodSeconds: 6
+            failureThreshold: 7
+            timeoutSeconds: 8
+
+  - it: should only reference the default configmap in envFrom when no existing one is set
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].envFrom
+          value:
+            - configMapRef:
+                name: RELEASE-NAME-alfresco-activiti-admin
+
+  - it: should not render annotations, volumes or scheduling constraints by default
+    asserts:
+      - notExists:
+          path: spec.template.metadata.annotations
+      - notExists:
+          path: spec.template.spec.volumes
+      - notExists:
+          path: spec.template.spec.containers[0].volumeMounts
+      - notExists:
+          path: spec.template.spec.nodeSelector
+      - notExists:
+          path: spec.template.spec.affinity
+      - notExists:
+          path: spec.template.spec.tolerations
+
+  - it: should render pod labels next to the common labels
+    set:
+      podLabels:
+        team: ecm
+    asserts:
+      - isSubset:
+          path: spec.template.metadata.labels
+          content:
+            team: ecm
+            app.kubernetes.io/name: alfresco-activiti-admin
+
+  - it: should render volumes and volumeMounts when set
+    set:
+      volumes:
+        - name: config
+          configMap:
+            name: admin-config
+      volumeMounts:
+        - name: config
+          mountPath: /etc/config
+    asserts:
+      - equal:
+          path: spec.template.spec.volumes
+          value:
+            - name: config
+              configMap:
+                name: admin-config
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts
+          value:
+            - name: config
+              mountPath: /etc/config
+
+  - it: should render nodeSelector, affinity and tolerations when set
+    set:
+      nodeSelector:
+        disktype: ssd
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: zone
+                    operator: In
+                    values: [a]
+      tolerations:
+        - key: dedicated
+          operator: Exists
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+      - exists:
+          path: spec.template.spec.affinity.nodeAffinity
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: dedicated
+              operator: Exists
+
+  - it: should mix an existing secret with the generated configmap
+    set:
+      database.existingSecret.name: my-secret
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ACTIVITI_ADMIN_DATASOURCE_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: my-secret
+                key: DATABASE_PASSWORD
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ACTIVITI_ADMIN_DATASOURCE_DRIVER
+            valueFrom:
+              configMapKeyRef:
+                name: RELEASE-NAME-alfresco-activiti-admin-database
+                key: DATABASE_DRIVER
+
+  - it: should apply the given pod and container security contexts instead of the defaults
+    set:
+      podSecurityContext:
+        runAsUser: 5
+        runAsGroup: 5
+      securityContext:
+        readOnlyRootFilesystem: true
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext
+          value:
+            runAsUser: 5
+            runAsGroup: 5
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            readOnlyRootFilesystem: true
+
+  - it: should render chart level image pull secrets before the global one
+    set:
+      imagePullSecrets:
+        - name: my-secret
+    asserts:
+      - equal:
+          path: spec.template.spec.imagePullSecrets
+          value:
+            - name: my-secret
+            - name: quay-registry-secret
+
+  - it: should mix an existing configmap with the generated secret
+    set:
+      database.existingConfigMap.name: my-config
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ACTIVITI_ADMIN_DATASOURCE_URL
+            valueFrom:
+              configMapKeyRef:
+                name: my-config
+                key: DATABASE_URL
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ACTIVITI_ADMIN_DATASOURCE_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: RELEASE-NAME-alfresco-activiti-admin-database
+                key: DATABASE_USERNAME
+
+  - it: should use the configured driver key of an existing configmap
+    set:
+      database.existingConfigMap:
+        name: my-config
+        keys:
+          driver: my-driver-key
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ACTIVITI_ADMIN_DATASOURCE_DRIVER
+            valueFrom:
+              configMapKeyRef:
+                name: my-config
+                key: my-driver-key
+
+  - it: should render the configured image pull policy
+    set:
+      image.pullPolicy: Always
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].imagePullPolicy
+          value: Always
