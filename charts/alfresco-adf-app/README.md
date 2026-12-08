@@ -63,7 +63,7 @@ Checkout [alfresco-content-services chart's doc](https://github.com/Alfresco/acs
 | resources.limits.memory | string | `"128Mi"` |  |
 | resources.requests.cpu | string | `"100m"` |  |
 | resources.requests.memory | string | `"128Mi"` |  |
-| securityContext | string | `nil` |  |
+| securityContext | string | `nil` | Container security context. When `null`, the `alfresco-common` defaults apply (run as non-root, no privilege escalation, all capabilities dropped). Set a map to override them, or `{}` to render no security context. |
 | service.annotations | object | `{}` |  |
 | service.port | int | `8080` |  |
 | service.targetPort | string | `"http"` |  |

@@ -132,7 +132,7 @@ Checkout [alfresco-content-services chart's doc](https://github.com/Alfresco/acs
 | nucleusSync.strategy.rollingUpdate.maxSurge | int | `1` |  |
 | nucleusSync.strategy.rollingUpdate.maxUnavailable | int | `0` |  |
 | podAnnotations | object | `{}` |  |
-| podSecurityContext | string | `nil` |  |
+| podSecurityContext | string | `nil` | Pod security context. When `null`, the `alfresco-common` defaults apply (run as non-root, user 33099, group 1000 for volumes). Set a map to override them, or `{}` to render no security context. |
 | repository.authGrantType | string | `nil` |  |
 | repository.authTokenUrl | string | `nil` |  |
 | repository.authType | string | `"basic"` |  |
@@ -154,7 +154,7 @@ Checkout [alfresco-content-services chart's doc](https://github.com/Alfresco/acs
 | repository.url | string | `nil` | URL of the Alfresco repository (e.g. http://alfresco:8080/alfresco) |
 | repository.username | string | `nil` |  |
 | repository.versionOverride | string | `nil` |  |
-| securityContext | string | `nil` |  |
+| securityContext | string | `nil` | Container security context. When `null`, the `alfresco-common` defaults apply (run as non-root, no privilege escalation, all capabilities dropped). Set a map to override them, or `{}` to render no security context. |
 | serviceAccount.annotations | object | `{}` |  |
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `"alfresco-connector-cic-sa"` |  |

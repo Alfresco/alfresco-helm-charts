@@ -96,7 +96,7 @@ Checkout [alfresco-content-services chart's doc](https://github.com/Alfresco/acs
 | nodeSelector | object | `{}` |  |
 | pathIndexingComponent.enabled | bool | `true` |  |
 | podAnnotations | object | `{}` |  |
-| podSecurityContext | string | `nil` |  |
+| podSecurityContext | string | `nil` | Pod security context. When `null`, the `alfresco-common` defaults apply (run as non-root, user 33099, group 1000 for volumes). Set a map to override them, or `{}` to render no security context. |
 | reindexing.db.existingConfigMap.keys.url | string | `"DATABASE_URL"` | Key within the configmap holding the full JDBC url to connect to database service |
 | reindexing.db.existingConfigMap.name | string | `nil` | Alternatively, provide database connection details via an existing configmap |
 | reindexing.db.existingSecret.keys.password | string | `"DATABASE_PASSWORD"` | Key within the secret holding the database password |
@@ -138,7 +138,7 @@ Checkout [alfresco-content-services chart's doc](https://github.com/Alfresco/acs
 | search.password | string | `nil` | The password required to access the search/indexing service, if any |
 | search.url | string | `nil` | The URL where the search/indexing service is available |
 | search.username | string | `nil` | The username required to access the search/indexing service, if any |
-| securityContext | string | `nil` |  |
+| securityContext | string | `nil` | Container security context. When `null`, the `alfresco-common` defaults apply (run as non-root, no privilege escalation, all capabilities dropped). Set a map to override them, or `{}` to render no security context. |
 | serviceAccount.annotations | object | `{}` |  |
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `"alfresco-search-enterprise-sa"` |  |

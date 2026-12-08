@@ -201,7 +201,7 @@ The init container image is selected automatically based on the auth mode; overr
 | resources.limits.memory | string | `"8Gi"` |  |
 | resources.requests.cpu | string | `"2"` |  |
 | resources.requests.memory | string | `"2Gi"` |  |
-| securityContext | string | `nil` |  |
+| securityContext | string | `nil` | Container security context. When `null`, the `alfresco-common` defaults apply (run as non-root, no privilege escalation, all capabilities dropped). Set a map to override them, or `{}` to render no security context. |
 | service.annotations | object | `{}` | Annotations to add to the repository service. |
 | service.name | string | `"repository"` |  |
 | service.port | int | `80` |  |

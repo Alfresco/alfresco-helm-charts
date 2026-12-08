@@ -34,6 +34,7 @@ podSecurityContext:
   runAsGroup: 101
   runAsNonRoot: true
 
+# -- Container security context. When `null`, the `alfresco-common` defaults apply (run as non-root, no privilege escalation, all capabilities dropped). Set a map to override them, or `{}` to render no security context.
 securityContext: null
 
 service:
