@@ -2,9 +2,9 @@ apiVersion: v2
 name: alfresco-transform-service
 description: A Helm chart for deploying Alfresco Transform Services
 type: application
-version: 2.9.3
+version: 2.10.0-alpha.0
 appVersion: 4.4.5
 dependencies:
   - name: alfresco-common
-    version: 5.1.0
+    version: 6.0.0-alpha.3
     repository: https://alfresco.github.io/alfresco-helm-charts/

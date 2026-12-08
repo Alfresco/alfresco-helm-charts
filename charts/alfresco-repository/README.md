@@ -5,7 +5,7 @@ parent: Charts Reference
 
 # alfresco-repository
 
-![Version: 2.0.0](https://img.shields.io/badge/Version-2.0.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 26.2.2](https://img.shields.io/badge/AppVersion-26.2.2-informational?style=flat-square)
+![Version: 2.1.0-alpha.0](https://img.shields.io/badge/Version-2.1.0--alpha.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 26.2.2](https://img.shields.io/badge/AppVersion-26.2.2-informational?style=flat-square)
 
 Alfresco content repository Helm chart
 
@@ -48,7 +48,7 @@ The init container image is selected automatically based on the auth mode; overr
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://alfresco.github.io/alfresco-helm-charts/ | alfresco-common | 5.1.0 |
+| https://alfresco.github.io/alfresco-helm-charts/ | alfresco-common | 6.0.0-alpha.3 |
 
 ## Values
 
@@ -201,7 +201,7 @@ The init container image is selected automatically based on the auth mode; overr
 | resources.limits.memory | string | `"8Gi"` |  |
 | resources.requests.cpu | string | `"2"` |  |
 | resources.requests.memory | string | `"2Gi"` |  |
-| securityContext | object | `{}` |  |
+| securityContext | string | `nil` | Container security context. When `null`, the `alfresco-common` defaults apply (run as non-root, no privilege escalation, all capabilities dropped). Set a map to override them, or `{}` to render no security context. |
 | service.annotations | object | `{}` | Annotations to add to the repository service. |
 | service.name | string | `"repository"` |  |
 | service.port | int | `80` |  |
