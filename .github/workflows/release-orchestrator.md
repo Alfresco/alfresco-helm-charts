@@ -32,7 +32,7 @@ network:
     - alfresco.github.io
 steps:
   - name: Install helm-docs
-    uses: Alfresco/alfresco-build-tools/.github/actions/setup-helm-docs@v18.20.0
+    uses: Alfresco/alfresco-build-tools/.github/actions/setup-helm-docs@v19.15.0
 safe-outputs:
   create-issue:
     labels: [release, automation]
@@ -42,6 +42,7 @@ safe-outputs:
     target: "*"
     max: 1
   add-comment:
+    target: "*"
     max: 3
     hide-older-comments: true
   create-pull-request:
