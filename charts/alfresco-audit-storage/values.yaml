@@ -103,7 +103,8 @@ podSecurityContext:
   runAsGroup: 1000
   fsGroup: 1000
 
-securityContext: {}
+# -- Container security context. When `null`, the `alfresco-common` defaults apply (run as non-root, no privilege escalation, all capabilities dropped). Set a map to override them, or `{}` to render no security context.
+securityContext: null
 
 service:
   type: ClusterIP
