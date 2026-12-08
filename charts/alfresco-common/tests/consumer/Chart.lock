@@ -1,6 +1,6 @@
 dependencies:
 - name: alfresco-common
   repository: file://../../
-  version: 6.0.0-alpha.2
-digest: sha256:aea3f71ec069d58dc0f28e205dac64bf9eb6e5514222f7c00fab3244d2f4f08c
-generated: "2026-12-03T20:12:06.234036+05:30"
+  version: 6.0.0-alpha.3
+digest: sha256:b18bfa4c13f7610198d660d5c1c5e60d616fd00d241946e5739282e0167fc988
+generated: "2026-12-04T15:24:35.09987+05:30"
