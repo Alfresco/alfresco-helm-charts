@@ -78,29 +78,23 @@ Usage: include "alfresco-common.external.url" $
 {{- end -}}
 
 {{/*
-Pick the main external host
+Pick the main external host, without the port and without the brackets of an IPv6 address (see url.host)
 
 Usage: include "alfresco-common.external.host" $
 
 */}}
 {{- define "alfresco-common.external.host" -}}
-{{- $parsed_url := urlParse (index (include "alfresco-common.known.urls" . | fromJson) "known_urls" | first) }}
-{{- $parsed_url.host | splitList ":" | first }}
+{{- include "alfresco-common.url.host" (index (include "alfresco-common.known.urls" . | fromJson) "known_urls" | first) }}
 {{- end -}}
 
 {{/*
-Pick the main external port.
+Pick the main external port, defaults to the one of the scheme (see url.port)
 
 Usage: include "alfresco-common.external.port" $
 
 */}}
 {{- define "alfresco-common.external.port" -}}
-{{- $parsed_url := urlParse (index (include "alfresco-common.known.urls" . | fromJson) "known_urls" | first) }}
-{{- if gt ($parsed_url.host | splitList ":" | len) 1 }}
-  {{- $parsed_url.host | splitList ":" | last }}
-{{- else }}
-  {{- eq (include "alfresco-common.external.scheme" .) "https" | ternary 443 80 }}
-{{- end }}
+{{- include "alfresco-common.url.port" (index (include "alfresco-common.known.urls" . | fromJson) "known_urls" | first) }}
 {{- end -}}
 
 {{/*
@@ -137,18 +131,16 @@ Usage: include "alfresco-common.url.host" "URL"
 {{- end -}}
 
 {{/*
-Pick the URL port
+Pick the URL port, defaults to 443 for https and 80 otherwise
 
 Usage: include "alfresco-common.url.port" "URL"
 
 */}}
 {{- define "alfresco-common.url.port" -}}
 {{- $parsed_url := urlParse . }}
-{{- if gt ($parsed_url.host | splitList ":" | len) 1 }}
-  {{- $parsed_url.host | splitList ":" | last }}
-{{- else }}
-  {{- eq (include "alfresco-common.url.scheme" .) "https" | ternary 443 80 }}
-{{- end }}
+{{- /* Only a trailing :<digits> is a port, an IPv6 host such as [::1] contains colons itself */ -}}
+{{- $port := regexFind ":[0-9]+$" $parsed_url.host | trimPrefix ":" }}
+{{- $port | default (eq (include "alfresco-common.url.scheme" .) "https" | ternary 443 80) }}
 {{- end -}}
 
 {{/*
