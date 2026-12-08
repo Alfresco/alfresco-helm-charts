@@ -10,7 +10,7 @@ data:
       {{- if eq $key "ACTIVITI_ADMIN_REST_APP_HOST" }}
         {{- $key | nindent 4 }}: {{ template "alfresco-activiti-admin.activiti-5113.rest" $ }}
       {{- else }}
-        {{- $key | nindent 4 }}: {{ tpl $val $ | quote }}
+        {{- $key | nindent 4 }}: {{ tpl (toString $val) $ | quote }}
       {{- end }}
     {{- end }}
   {{- end }}

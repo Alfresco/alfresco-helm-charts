@@ -1,0 +1,30 @@
+---
+suite: test activiti env configmap
+templates:
+  - configmap.yaml
+tests:
+  - it: should evaluate templates in environment values
+    set:
+      environment:
+        TEMPLATED_VAR: "{{ .Release.Name }}-suffix"
+    asserts:
+      - equal:
+          path: data.TEMPLATED_VAR
+          value: RELEASE-NAME-suffix
+
+  - it: should render non-string environment values as strings
+    set:
+      environment:
+        INT_VAR: 30
+        BOOL_VAR: true
+        FLOAT_VAR: 1.5
+    asserts:
+      - equal:
+          path: data.INT_VAR
+          value: "30"
+      - equal:
+          path: data.BOOL_VAR
+          value: "true"
+      - equal:
+          path: data.FLOAT_VAR
+          value: "1.5"

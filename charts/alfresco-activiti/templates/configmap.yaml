@@ -7,6 +7,6 @@ metadata:
 data:
   {{- if .Values.environment }}
     {{- range $key, $val := .Values.environment }}
-      {{- $key | nindent 4 }}: {{ tpl $val $ | quote }}
+      {{- $key | nindent 4 }}: {{ tpl (toString $val) $ | quote }}
     {{- end }}
   {{- end }}
