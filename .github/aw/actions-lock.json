@@ -5,15 +5,20 @@
       "version": "v18.20.0",
       "sha": "4eda1be3550624276810959ec8596e97c8c7334d"
     },
+    "Alfresco/alfresco-build-tools/.github/actions/setup-helm-docs@v19.15.0": {
+      "repo": "Alfresco/alfresco-build-tools/.github/actions/setup-helm-docs",
+      "version": "v19.15.0",
+      "sha": "3bbbfc459dd15452e68e3cefcbc56596d88d71ee"
+    },
     "actions/github-script@v9.0.0": {
       "repo": "actions/github-script",
       "version": "v9.0.0",
       "sha": "3a2844b7e9c422d3c10d287c895573f7108da1b3"
     },
-    "github/gh-aw-actions/setup@v0.88.2": {
+    "github/gh-aw-actions/setup@v1.2.3": {
       "repo": "github/gh-aw-actions/setup",
-      "version": "v0.88.2",
-      "sha": "9271a1804551c0dc4fb0085a97979950aa2f8489"
+      "version": "v1.2.3",
+      "sha": "862164f9ffbcce2e24e5397da938e3b19f839dce"
     }
   }
 }
