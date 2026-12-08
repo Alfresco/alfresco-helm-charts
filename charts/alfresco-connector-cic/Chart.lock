@@ -1,6 +1,6 @@
 dependencies:
 - name: alfresco-common
   repository: https://alfresco.github.io/alfresco-helm-charts/
-  version: 6.0.0-alpha.2
-digest: sha256:fbd1110accbee80ecd0ea295dc7837f3b113ad91ea5598c6d2c7518aa1312602
-generated: "2026-12-04T16:21:52.742825+05:30"
+  version: 6.0.0-alpha.3
+digest: sha256:23d7189f066065de223d60f25b5f9fa000a692eff05a3e7c55f24456f8dc7d08
+generated: "2026-12-08T15:29:49.142112+05:30"

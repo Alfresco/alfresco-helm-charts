@@ -1,7 +1,12 @@
 # The alfresco-common consumer chart's own templates only call the helpers under
 # test, keep them out of the reports and the total so only the helpers are measured.
+#
+# The alfresco-insight-zeppelin subchart is not unit-tested by CI: the
+# alfresco-search-service run does not execute its tests, so every one of its
+# templates reports as uncovered. Keep it out of the reports until it is tested.
 ignore:
   - "charts/alfresco-common/tests/consumer/templates/**"
+  - "charts/alfresco-search-service/charts/alfresco-insight-zeppelin/**"
 
 # alfresco-search-service is unsupported: keep it out of the gates (the global
 # statuses below and its informational component) but leave it in the reported
