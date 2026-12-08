@@ -22,7 +22,7 @@ Checkout [alfresco-content-services chart's doc](https://github.com/Alfresco/acs
 | Repository | Name | Version |
 |------------|------|---------|
 |  | alfresco-insight-zeppelin | 4.8.0-alpha.0 |
-| https://alfresco.github.io/alfresco-helm-charts/ | alfresco-common | 6.0.0-alpha.2 |
+| https://alfresco.github.io/alfresco-helm-charts/ | alfresco-common | 6.0.0-alpha.3 |
 
 ## Values
 
