@@ -1018,6 +1018,21 @@ entries:
   alfresco-activiti-admin:
   - apiVersion: v2
     appVersion: 26.2.0
+    created: "2026-12-08T17:56:06.856965659Z"
+    dependencies:
+    - name: alfresco-common
+      repository: https://alfresco.github.io/alfresco-helm-charts/
+      version: 5.1.0
+    description: A Helm chart for Alfresco Activiti
+    digest: 2319d639a3ad88b78cc2b6e964d490390f7e151a52d7f791254db8d600cf775c
+    icon: https://avatars0.githubusercontent.com/u/391127?s=200&v=4
+    name: alfresco-activiti-admin
+    type: application
+    urls:
+    - https://github.com/Alfresco/alfresco-helm-charts/releases/download/alfresco-activiti-admin-0.16.0-alpha.0/alfresco-activiti-admin-0.16.0-alpha.0.tgz
+    version: 0.16.0-alpha.0
+  - apiVersion: v2
+    appVersion: 26.2.0
     created: "2026-07-23T09:23:37.273502146Z"
     dependencies:
     - name: alfresco-common
@@ -1525,6 +1540,19 @@ entries:
     - https://github.com/Alfresco/alfresco-helm-charts/releases/download/alfresco-activiti-admin-0.1.0-alpha.0/alfresco-activiti-admin-0.1.0-alpha.0.tgz
     version: 0.1.0-alpha.0
   alfresco-adf-app:
+  - apiVersion: v2
+    created: "2026-12-08T17:56:07.125739182Z"
+    dependencies:
+    - name: alfresco-common
+      repository: https://alfresco.github.io/alfresco-helm-charts/
+      version: 6.0.0-alpha.3
+    description: A generic Alfresco Development Framework Helm chart for Kubernetes
+    digest: de11b5857a34292374afbee0f0f62e04d19caa6794819826f339c500f626cac5
+    name: alfresco-adf-app
+    type: application
+    urls:
+    - https://github.com/Alfresco/alfresco-helm-charts/releases/download/alfresco-adf-app-0.9.0-alpha.1/alfresco-adf-app-0.9.0-alpha.1.tgz
+    version: 0.9.0-alpha.1
   - apiVersion: v2
     created: "2026-12-08T13:58:01.072708734Z"
     dependencies:
@@ -12939,4 +12967,4 @@ entries:
     urls:
     - https://github.com/Alfresco/alfresco-helm-charts/releases/download/postgres-0.1.0/postgres-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-08T13:58:04.105919197Z"
+generated: "2026-12-08T17:56:07.127291311Z"
