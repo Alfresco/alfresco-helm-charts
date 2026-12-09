@@ -187,3 +187,188 @@ tests:
           content:
             name: NUCLEUS_BASE_URL
           any: true
+
+  - it: should render nodeSelector, affinity and tolerations
+    set:
+      nodeSelector:
+        disktype: ssd
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: cic
+          effect: NoSchedule
+      liveIngester:
+        affinity:
+          podAntiAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 100
+                podAffinityTerm:
+                  topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels:
+                      app: live
+      nucleusSync:
+        affinity:
+          podAntiAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+              - weight: 50
+                podAffinityTerm:
+                  topologyKey: kubernetes.io/hostname
+                  labelSelector:
+                    matchLabels:
+                      app: sync
+    asserts:
+      - template: deployment-connector-cic-live-ingester.yaml
+        equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+      - template: deployment-connector-cic-live-ingester.yaml
+        equal:
+          path: spec.template.spec.tolerations[0].key
+          value: dedicated
+      - template: deployment-connector-cic-live-ingester.yaml
+        equal:
+          path: spec.template.spec.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight
+          value: 100
+      - template: deployment-connector-cic-nucleus-sync.yaml
+        equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+      - template: deployment-connector-cic-nucleus-sync.yaml
+        equal:
+          path: spec.template.spec.tolerations[0].key
+          value: dedicated
+      - template: deployment-connector-cic-nucleus-sync.yaml
+        equal:
+          path: spec.template.spec.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight
+          value: 50
+
+  - it: should omit nodeSelector and tolerations by default
+    asserts:
+      - template: deployment-connector-cic-live-ingester.yaml
+        isNull:
+          path: spec.template.spec.nodeSelector
+      - template: deployment-connector-cic-live-ingester.yaml
+        isNull:
+          path: spec.template.spec.tolerations
+      - template: deployment-connector-cic-nucleus-sync.yaml
+        isNull:
+          path: spec.template.spec.nodeSelector
+      - template: deployment-connector-cic-nucleus-sync.yaml
+        isNull:
+          path: spec.template.spec.tolerations
+
+  - it: live-ingester should not set optional repository configmap env vars by default
+    template: deployment-connector-cic-live-ingester.yaml
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUTH_PROVIDERS_ALFRESCO_GRANTTYPE
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUTH_PROVIDERS_ALFRESCO_TOKENURI
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ALFRESCO_REPOSITORY_VERSIONOVERRIDE
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUTH_PROVIDERS_ALFRESCO_CLIENTID
+          any: true
+
+  - it: live-ingester should read optional repository settings from the existing configmap
+    template: deployment-connector-cic-live-ingester.yaml
+    set:
+      repository:
+        authGrantType: client_credentials
+        authTokenUrl: http://idp.example.com/token
+        versionOverride: "25.1"
+        existingConfigMap:
+          name: my-repo-cm
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUTH_PROVIDERS_ALFRESCO_GRANTTYPE
+            valueFrom:
+              configMapKeyRef:
+                name: my-repo-cm
+                key: REPOSITORY_AUTH_GRANT_TYPE
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUTH_PROVIDERS_ALFRESCO_TOKENURI
+            valueFrom:
+              configMapKeyRef:
+                name: my-repo-cm
+                key: REPOSITORY_AUTH_TOKEN_URL
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ALFRESCO_REPOSITORY_VERSIONOVERRIDE
+            valueFrom:
+              configMapKeyRef:
+                name: my-repo-cm
+                key: REPOSITORY_VERSION_OVERRIDE
+
+  - it: live-ingester should skip optional repository env vars when the configmap key is unset
+    template: deployment-connector-cic-live-ingester.yaml
+    set:
+      repository:
+        authGrantType: client_credentials
+        authTokenUrl: http://idp.example.com/token
+        versionOverride: "25.1"
+        existingConfigMap:
+          keys:
+            authGrantType: null
+            authTokenUrl: null
+            versionOverride: null
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUTH_PROVIDERS_ALFRESCO_GRANTTYPE
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUTH_PROVIDERS_ALFRESCO_TOKENURI
+          any: true
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ALFRESCO_REPOSITORY_VERSIONOVERRIDE
+          any: true
+
+  - it: live-ingester should read client credentials from the repository secret when authType is not basic
+    template: deployment-connector-cic-live-ingester.yaml
+    set:
+      repository:
+        authType: oauth2
+        existingSecret:
+          name: my-repo-secret
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUTH_PROVIDERS_ALFRESCO_CLIENTID
+            valueFrom:
+              secretKeyRef:
+                name: my-repo-secret
+                key: REPOSITORY_CLIENT_ID
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: AUTH_PROVIDERS_ALFRESCO_CLIENTSECRET
+            valueFrom:
+              secretKeyRef:
+                name: my-repo-secret
+                key: REPOSITORY_CLIENT_SECRET
