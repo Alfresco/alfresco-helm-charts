@@ -3522,6 +3522,20 @@ entries:
   alfresco-connector-cic:
   - apiVersion: v2
     appVersion: 1.0.3
+    created: "2026-12-09T15:34:00.7518915Z"
+    dependencies:
+    - name: alfresco-common
+      repository: https://alfresco.github.io/alfresco-helm-charts/
+      version: 6.0.0-alpha.3
+    description: A Helm chart for deploying Alfresco connector cic services
+    digest: 8786b358cc8d613b46635ff53d0ac4afc2f5df35e6aea4c75304c8d1e8becc9a
+    name: alfresco-connector-cic
+    type: application
+    urls:
+    - https://github.com/Alfresco/alfresco-helm-charts/releases/download/alfresco-connector-cic-0.2.0-alpha.1/alfresco-connector-cic-0.2.0-alpha.1.tgz
+    version: 0.2.0-alpha.1
+  - apiVersion: v2
+    appVersion: 1.0.3
     created: "2026-12-08T13:58:01.848441938Z"
     dependencies:
     - name: alfresco-common
@@ -6528,6 +6542,21 @@ entries:
     - https://github.com/Alfresco/alfresco-helm-charts/releases/download/alfresco-repository-0.1.0-alpha.0/alfresco-repository-0.1.0-alpha.0.tgz
     version: 0.1.0-alpha.0
   alfresco-search-community:
+  - apiVersion: v2
+    appVersion: 5.9.0
+    created: "2026-12-09T15:34:01.025880309Z"
+    dependencies:
+    - name: alfresco-common
+      repository: https://alfresco.github.io/alfresco-helm-charts/
+      version: 6.0.0-alpha.3
+    description: A Helm chart for deploying the Alfresco Elasticsearch Community batch
+      indexing component
+    digest: ea230ba1f088672112fbb896ce30fdeb035466573466e3a5f0d4a222111cae7f
+    name: alfresco-search-community
+    type: application
+    urls:
+    - https://github.com/Alfresco/alfresco-helm-charts/releases/download/alfresco-search-community-0.5.0-alpha.1/alfresco-search-community-0.5.0-alpha.1.tgz
+    version: 0.5.0-alpha.1
   - apiVersion: v2
     appVersion: 5.9.0
     created: "2026-12-08T13:58:02.854874434Z"
@@ -11604,6 +11633,20 @@ entries:
   alfresco-transform-service:
   - apiVersion: v2
     appVersion: 4.4.5
+    created: "2026-12-09T15:34:01.299271688Z"
+    dependencies:
+    - name: alfresco-common
+      repository: https://alfresco.github.io/alfresco-helm-charts/
+      version: 6.0.0-alpha.3
+    description: A Helm chart for deploying Alfresco Transform Services
+    digest: e22bcaf51f5ad53add02f9e9b20515fcc05036a07b9d96231070cbe3b64b2a2e
+    name: alfresco-transform-service
+    type: application
+    urls:
+    - https://github.com/Alfresco/alfresco-helm-charts/releases/download/alfresco-transform-service-2.10.0-alpha.1/alfresco-transform-service-2.10.0-alpha.1.tgz
+    version: 2.10.0-alpha.1
+  - apiVersion: v2
+    appVersion: 4.4.5
     created: "2026-12-08T13:58:04.104452241Z"
     dependencies:
     - name: alfresco-common
@@ -12988,4 +13031,4 @@ entries:
     urls:
     - https://github.com/Alfresco/alfresco-helm-charts/releases/download/postgres-0.1.0/postgres-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-09T11:50:28.563946752Z"
+generated: "2026-12-09T15:34:01.301908182Z"
