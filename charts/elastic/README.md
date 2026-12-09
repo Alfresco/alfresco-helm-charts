@@ -1,6 +1,6 @@
 # elastic
 
-![Version: 0.7.0](https://img.shields.io/badge/Version-0.7.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 8.17.3](https://img.shields.io/badge/AppVersion-8.17.3-informational?style=flat-square)
+![Version: 0.8.0](https://img.shields.io/badge/Version-0.8.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 8.17.3](https://img.shields.io/badge/AppVersion-8.17.3-informational?style=flat-square)
 
 WARNING: This chart is meant to ease initial deployment for TESTING purposes.
 DO NOT use this chart in any staging, or production environment. It has very
@@ -22,6 +22,7 @@ Alfresco charts to point to it.
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | additionalLabels | object | `{}` | Additional labels to be added to all resources (deployments, statefulsets, services, pods, etc.) Example:   Product: k8s   Environment: DEV |
+| elasticsearch.autoCreateIndex | string | `"-alfresco,+*"` | Value of `action.auto_create_index`. The Alfresco repository must create the `alfresco` index itself: if an indexing write auto-creates it first, it gets dynamic mappings and searches silently miss documents. |
 | elasticsearch.credentials.enabled | bool | `false` |  |
 | elasticsearch.credentials.existingSecret.name | string | `""` |  |
 | elasticsearch.credentials.existingSecret.passwordKey | string | `"password"` |  |
