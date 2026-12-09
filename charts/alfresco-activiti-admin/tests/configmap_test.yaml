@@ -69,6 +69,14 @@ tests:
       - failedTemplate:
           errorMessage: environment.LIST_VAR must be a string, number, or boolean (got slice)
 
+  - it: should fail naming the key when a value is null
+    set:
+      environment:
+        NULL_VAR: null
+    asserts:
+      - failedTemplate:
+          errorMessage: environment.NULL_VAR must be a string, number, or boolean (got invalid)
+
   - it: should render the REST app host without the ACTIVITI-5113 workaround
     set:
       environment.ACTIVITI_ADMIN_REST_APP_HOST: https://aps.example.com
