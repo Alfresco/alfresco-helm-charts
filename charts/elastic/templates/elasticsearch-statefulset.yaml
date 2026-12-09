@@ -36,6 +36,8 @@ spec:
               value: "false"
             - name: discovery.type
               value: "single-node"
+            - name: action.auto_create_index
+              value: {{ .Values.elasticsearch.autoCreateIndex | quote }}
           {{- if .Values.elasticsearch.credentials.enabled }}
             - name: ELASTIC_USERNAME
               valueFrom:

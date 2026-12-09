@@ -34,3 +34,21 @@ tests:
           path: spec.template.spec.volumes
       - isNotEmpty:
           path: spec.template.spec.containers[0].volumeMounts
+
+  - it: should forbid auto-creation of the alfresco index by default
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: action.auto_create_index
+            value: "-alfresco,+*"
+
+  - it: should allow overriding the index auto-creation pattern
+    set:
+      elasticsearch.autoCreateIndex: "true"
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: action.auto_create_index
+            value: "true"
