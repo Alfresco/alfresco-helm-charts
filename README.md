@@ -28,7 +28,7 @@ To install required helm plugins:
 
 ```shell
 helm plugin install https://github.com/jtyr/kubeconform-helm --version v0.3.0 --verify=false
-helm plugin install https://github.com/helm-unittest/helm-unittest --version v1.2.1 --verify=false
+helm plugin install https://github.com/helm-unittest/helm-unittest --version v1.3.0 --verify=false
 ```
 
 ### PR workflow
@@ -65,7 +65,7 @@ make lint alfresco-repository
 
 [![codecov](https://codecov.io/github/alfresco/alfresco-helm-charts/graph/badge.svg?token=7LFZ0VQ37Q)](https://codecov.io/github/alfresco/alfresco-helm-charts)
 
-Unit tests generate Cobertura coverage reports for each chart at `charts/<chart>/coverage.xml`. Coverage support is not included in the released `helm-unittest` v1.2.1 plugin installed above. To generate coverage locally, first build and install the plugin from the same commit (`e06eae3765d849f9c4ef9c7308a7b2db7bdd716c`) configured as `HELM_UNITTEST_REF` in the [lint-test workflow](.github/workflows/lint-test.yaml). Once coverage support is available in a tagged release, use that release version instead. Then run:
+Unit tests generate Cobertura coverage reports for each chart at `charts/<chart>/coverage.xml`. Coverage support comes with the `helm-unittest` v1.3.0 plugin installed above and requires Helm 4. To generate coverage locally, run:
 
 ```shell
 helm unittest charts/<chart-name> --color=auto --coverage-file charts/<chart-name>/coverage.xml --coverage-format cobertura
