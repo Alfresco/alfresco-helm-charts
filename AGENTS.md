@@ -22,17 +22,15 @@ brew bundle install  # Installs all required tools from Brewfile
 **Required Helm plugins (any platform):**
 ```bash
 helm plugin install https://github.com/jtyr/kubeconform-helm --version v0.3.0 --verify=false
-helm plugin install https://github.com/helm-unittest/helm-unittest --version v1.2.1 --verify=false
+helm plugin install https://github.com/helm-unittest/helm-unittest --version v1.3.0 --verify=false
 ```
 
 > **Coverage note:** unit-test coverage (`--coverage`, `--coverage-file`,
-> `--coverage-format cobertura`) landed in `helm-unittest` via
-> [PR #938](https://github.com/helm-unittest/helm-unittest/pull/938) but is not
-> in a tagged release yet. CI builds the plugin from the `helm-unittest` `main`
-> branch (see `HELM_UNITTEST_REF` in `.github/workflows/lint-test.yaml`) to
-> produce the Cobertura reports uploaded to Codecov. To exercise coverage
-> locally, build the plugin from `main`; otherwise the released plugin above is
-> enough for `helm unittest`.
+> `--coverage-format cobertura`) is available from `helm-unittest` v1.3.0
+> (see [PR #938](https://github.com/helm-unittest/helm-unittest/pull/938)) and
+> needs Helm 4. CI installs that release (see `HELM_UNITTEST_VERSION` in
+> `.github/workflows/lint-test.yaml`) to produce the Cobertura reports uploaded
+> to Codecov.
 
 **Pre-commit hooks:**
 ```bash

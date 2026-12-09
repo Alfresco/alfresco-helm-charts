@@ -49,3 +49,78 @@ tests:
             helm.sh/chart: alfresco-connector-cic-1.0.0
             my-global-custom-label: global-custom-value
             my-custom-chart-label: custom-value
+
+  - it: should render pod annotations, nodeSelector, affinity and tolerations
+    set:
+      podAnnotations:
+        alfresco-helm-charts.github.io/test: annotate-pods
+      nodeSelector:
+        disktype: ssd
+      bulkIngester:
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: topology.kubernetes.io/zone
+                      operator: In
+                      values:
+                        - zone-a
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: cic
+          effect: NoSchedule
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["alfresco-helm-charts.github.io/test"]
+          value: annotate-pods
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]
+          value: zone-a
+      - equal:
+          path: spec.template.spec.tolerations[0].key
+          value: dedicated
+
+  - it: should omit scheduling constraints and pod annotations by default
+    asserts:
+      - isNull:
+          path: spec.template.metadata.annotations
+      - isNull:
+          path: spec.template.spec.nodeSelector
+      - isNull:
+          path: spec.template.spec.affinity
+      - isNull:
+          path: spec.template.spec.tolerations
+
+  - it: should use the bulk-ingester selector labels on the pod template
+    set:
+      nameOverride: testName
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels["app.kubernetes.io/name"]
+          value: testName-bulk-ingester
+
+  - it: should use the service account name
+    set:
+      serviceAccount:
+        create: false
+        name: existing-sa
+    asserts:
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: existing-sa
+
+  - it: should use the default service account when creation is disabled and no name is set
+    set:
+      serviceAccount:
+        create: false
+        name: null
+    asserts:
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: default
