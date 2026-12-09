@@ -18,6 +18,10 @@ elasticsearch:
     repository: elasticsearch
     tag: 8.17.3
     pullPolicy: IfNotPresent
+  # -- Value of `action.auto_create_index`. The Alfresco repository must create
+  # the `alfresco` index itself: if an indexing write auto-creates it first, it
+  # gets dynamic mappings and searches silently miss documents.
+  autoCreateIndex: "-alfresco,+*"
   credentials:
     enabled: false
     username: elastic
