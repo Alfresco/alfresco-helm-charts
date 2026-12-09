@@ -327,3 +327,68 @@ tests:
           value: Recreate
       - notExists:
           path: spec.strategy.rollingUpdate
+
+  - it: should render podAnnotations on the pod template
+    set:
+      podAnnotations:
+        team: content
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations.team
+          value: content
+
+  - it: should render command and args only when command is set
+    set:
+      command: ["/bin/sh", "-c"]
+      args: ["sleep 1"]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: ["/bin/sh", "-c"]
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: ["sleep 1"]
+
+  - it: should not render command nor args by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].command
+      - notExists:
+          path: spec.template.spec.containers[0].args
+
+  - it: should render extra volume mounts with tpl evaluation
+    set:
+      extraVolumeMounts:
+        - name: extra
+          mountPath: /mnt/{{ .Release.Name }}
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: extra
+            mountPath: /mnt/RELEASE-NAME
+
+  - it: should render tolerations
+    set:
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: alfresco
+          effect: NoSchedule
+    asserts:
+      - contains:
+          path: spec.template.spec.tolerations
+          content:
+            key: dedicated
+            operator: Equal
+            value: alfresco
+            effect: NoSchedule
+
+  - it: should not render tolerations nor affinity when unset
+    set:
+      affinity: null
+    asserts:
+      - notExists:
+          path: spec.template.spec.tolerations
+      - notExists:
+          path: spec.template.spec.affinity

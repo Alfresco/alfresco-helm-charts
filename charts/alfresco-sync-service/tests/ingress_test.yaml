@@ -100,3 +100,44 @@ tests:
       - equal:
           path: spec.ingressClassName
           value: local-ingress-class
+
+  - it: should render tls entries with hosts and secret name
+    set:
+      ingress:
+        tls:
+          - hosts:
+              - sync.example.com
+              - sync2.example.com
+            secretName: sync-tls
+    asserts:
+      - equal:
+          path: spec.tls
+          value:
+            - hosts:
+                - sync.example.com
+                - sync2.example.com
+              secretName: sync-tls
+
+  - it: should not render tls when none is configured
+    asserts:
+      - notExists:
+          path: spec.tls
+
+  - it: should omit annotations when none are set
+    set:
+      ingress:
+        annotations: null
+    asserts:
+      - notExists:
+          path: metadata.annotations
+
+  - it: should name the backend service after fullnameOverride
+    set:
+      fullnameOverride: custom-full
+    asserts:
+      - equal:
+          path: metadata.name
+          value: custom-full
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service.name
+          value: custom-full

@@ -187,3 +187,99 @@ tests:
           path: spec.template.metadata.annotations
           content:
             alfresco-helm-charts.github.io/test: annotate-pods
+  - it: should render pod labels, extra volumes and mounts when set
+    set:
+      podLabels:
+        team: bpm
+      volumeMounts:
+        - name: extra
+          mountPath: /extra
+      volumes:
+        - name: extra
+          emptyDir: {}
+    asserts:
+      - template: deployment.yaml
+        equal:
+          path: spec.template.metadata.labels.team
+          value: bpm
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: extra
+            mountPath: /extra
+      - template: deployment.yaml
+        contains:
+          path: spec.template.spec.volumes
+          content:
+            name: extra
+            emptyDir: {}
+  - it: should render nodeSelector and tolerations when set and omit them otherwise
+    template: deployment.yaml
+    set:
+      nodeSelector:
+        disktype: ssd
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: aps
+          effect: NoSchedule
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+      - equal:
+          path: spec.template.spec.tolerations[0].key
+          value: dedicated
+  - it: should omit nodeSelector, tolerations and affinity by default or when nulled
+    template: deployment.yaml
+    set:
+      affinity: null
+    asserts:
+      - notExists:
+          path: spec.template.spec.nodeSelector
+      - notExists:
+          path: spec.template.spec.tolerations
+      - notExists:
+          path: spec.template.spec.affinity
+  - it: should use release name as fullname when it contains the chart name
+    template: deployment.yaml
+    release:
+      name: my-alfresco-activiti
+    asserts:
+      - equal:
+          path: metadata.name
+          value: my-alfresco-activiti
+  - it: should honour nameOverride in fullname
+    template: deployment.yaml
+    set:
+      nameOverride: aps
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-aps
+  - it: should honour fullnameOverride
+    template: deployment.yaml
+    set:
+      fullnameOverride: custom-aps
+    asserts:
+      - equal:
+          path: metadata.name
+          value: custom-aps
+  - it: should merge additionalLabels with global ones, chart level taking precedence
+    template: deployment.yaml
+    set:
+      additionalLabels:
+        env: dev
+        team: chart
+      global.additionalLabels:
+        team: global
+        owner: ops
+    asserts:
+      - isSubset:
+          path: metadata.labels
+          content:
+            env: dev
+            team: chart
+            owner: ops

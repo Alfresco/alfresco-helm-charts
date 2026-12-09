@@ -253,3 +253,77 @@ tests:
           value:
             disktype: ssd
             environment: production
+
+  - it: should render nodeSelector, tolerations and affinity when set
+    values: *testvalues
+    template: deployment-ai-transformer.yaml
+    set:
+      nodeSelector:
+        disktype: ssd
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: ai
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: zone
+                    operator: In
+                    values:
+                      - a
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+      - equal:
+          path: spec.template.spec.tolerations[0].key
+          value: dedicated
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].key
+          value: zone
+
+  - it: should omit nodeSelector, tolerations and affinity when empty
+    values: *testvalues
+    template: deployment-ai-transformer.yaml
+    set:
+      affinity: null
+    asserts:
+      - notExists:
+          path: spec.template.spec.nodeSelector
+      - notExists:
+          path: spec.template.spec.tolerations
+      - notExists:
+          path: spec.template.spec.affinity
+
+  - it: should render command and args when provided
+    values: *testvalues
+    template: deployment-ai-transformer.yaml
+    set:
+      command:
+        - /bin/sh
+        - -c
+      args:
+        - echo hello
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value:
+            - /bin/sh
+            - -c
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - echo hello
+
+  - it: should omit command and args by default
+    values: *testvalues
+    template: deployment-ai-transformer.yaml
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].command
+      - notExists:
+          path: spec.template.spec.containers[0].args

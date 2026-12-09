@@ -104,3 +104,38 @@ tests:
           content:
             name: SPRING_ELASTICSEARCH_RESTCLIENT_SNIFFER_ENABLED
             value: "false"
+
+  - it: should render affinity and tolerations when set
+    set:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: disktype
+                    operator: In
+                    values:
+                      - ssd
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: search
+          effect: NoSchedule
+    asserts:
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].key
+          value: disktype
+        template: statefulset-mediation.yaml
+      - equal:
+          path: spec.template.spec.tolerations[0].key
+          value: dedicated
+        template: statefulset-mediation.yaml
+
+  - it: should not render affinity and tolerations by default
+    asserts:
+      - notExists:
+          path: spec.template.spec.affinity
+        template: statefulset-mediation.yaml
+      - notExists:
+          path: spec.template.spec.tolerations
+        template: statefulset-mediation.yaml

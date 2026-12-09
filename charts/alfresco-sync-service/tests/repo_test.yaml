@@ -47,3 +47,21 @@ tests:
             app.kubernetes.io/name: testName
             app.kubernetes.io/version: 2.0.0
             helm.sh/chart: alfresco-sync-service-1.0.0
+  - it: should render the repository scheme when set
+    set:
+      repository:
+        host: acs-alfresco-repository
+        port: 80
+        scheme: https
+    asserts:
+      - equal:
+          path: data.REPO_SCHEME
+          value: https
+  - it: should not render the repository scheme when unset
+    set:
+      repository:
+        host: acs-alfresco-repository
+        port: 80
+    asserts:
+      - notExists:
+          path: data.REPO_SCHEME

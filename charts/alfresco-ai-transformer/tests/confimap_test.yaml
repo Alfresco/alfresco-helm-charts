@@ -4,6 +4,7 @@ templates:
   - config-ai-transformer.yaml
   - config-aws.yaml
   - config-sfs.yaml
+  - config-ai-transform-pipelines.yaml
 tests:
   - it: should fail due to missing values
     template: config-message-broker.yaml
@@ -79,3 +80,18 @@ tests:
             app.kubernetes.io/name: testName
             app.kubernetes.io/version: 2.0.0
             helm.sh/chart: alfresco-ai-transformer-1.0.0
+
+  - it: should render the pipelines configmap from trouter.pipelines
+    values: *testvalues
+    template: config-ai-transform-pipelines.yaml
+    set:
+      trouter:
+        pipelines:
+          - transformerName: myPipeline
+    asserts:
+      - equal:
+          path: metadata.name
+          value: ai-transform-pipelines
+      - equal:
+          path: data["ai-pipeline-routes.json"]
+          value: '{"transformers":[{"transformerName":"myPipeline"}]}'
