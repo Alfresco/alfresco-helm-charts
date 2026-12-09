@@ -7,6 +7,9 @@ metadata:
 data:
   {{- if .Values.environment }}
     {{- range $key, $val := .Values.environment }}
+      {{- if or (kindIs "map" $val) (kindIs "slice" $val) }}
+        {{- fail (printf "environment.%s must be a string, number, or boolean (got %s)" $key (kindOf $val)) }}
+      {{- end }}
       {{- $key | nindent 4 }}: {{ tpl (toString $val) $ | quote }}
     {{- end }}
   {{- end }}

@@ -50,6 +50,25 @@ tests:
           path: data.FLOAT_VAR
           value: "1.5"
 
+  - it: should fail naming the key when a value is a map
+    set:
+      environment:
+        MAP_VAR:
+          value: 8080
+    asserts:
+      - failedTemplate:
+          errorMessage: environment.MAP_VAR must be a string, number, or boolean (got map)
+
+  - it: should fail naming the key when a value is a list
+    set:
+      environment:
+        LIST_VAR:
+          - one
+          - two
+    asserts:
+      - failedTemplate:
+          errorMessage: environment.LIST_VAR must be a string, number, or boolean (got slice)
+
   - it: should render the REST app host without the ACTIVITI-5113 workaround
     set:
       environment.ACTIVITI_ADMIN_REST_APP_HOST: https://aps.example.com
