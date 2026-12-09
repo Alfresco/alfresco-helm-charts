@@ -10,9 +10,11 @@ data:
       {{- if eq $key "ACTIVITI_ADMIN_REST_APP_HOST" }}
         {{- $key | nindent 4 }}: {{ template "alfresco-activiti-admin.activiti-5113.rest" $ }}
       {{- else }}
-        {{- $scalar := not (or (kindIs "map" $val) (kindIs "slice" $val) (kindIs "invalid" $val)) }}
-        {{- $_ := required (printf "environment.%s must be a string, number, or boolean (got %s)" $key (kindOf $val)) (ternary "ok" "" $scalar) }}
-        {{- $key | nindent 4 }}: {{ tpl (toString $val) $ | quote }}
+        {{- if not (kindIs "invalid" $val) }}
+          {{- $scalar := not (or (kindIs "map" $val) (kindIs "slice" $val)) }}
+          {{- $_ := required (printf "environment.%s must be a string, number, or boolean (got %s)" $key (kindOf $val)) (ternary "ok" "" $scalar) }}
+          {{- $key | nindent 4 }}: {{ tpl (toString $val) $ | quote }}
+        {{- end }}
       {{- end }}
     {{- end }}
   {{- end }}

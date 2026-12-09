@@ -7,8 +7,10 @@ metadata:
 data:
   {{- if .Values.environment }}
     {{- range $key, $val := .Values.environment }}
-      {{- $scalar := not (or (kindIs "map" $val) (kindIs "slice" $val) (kindIs "invalid" $val)) }}
-      {{- $_ := required (printf "environment.%s must be a string, number, or boolean (got %s)" $key (kindOf $val)) (ternary "ok" "" $scalar) }}
-      {{- $key | nindent 4 }}: {{ tpl (toString $val) $ | quote }}
+      {{- if not (kindIs "invalid" $val) }}
+        {{- $scalar := not (or (kindIs "map" $val) (kindIs "slice" $val)) }}
+        {{- $_ := required (printf "environment.%s must be a string, number, or boolean (got %s)" $key (kindOf $val)) (ternary "ok" "" $scalar) }}
+        {{- $key | nindent 4 }}: {{ tpl (toString $val) $ | quote }}
+      {{- end }}
     {{- end }}
   {{- end }}

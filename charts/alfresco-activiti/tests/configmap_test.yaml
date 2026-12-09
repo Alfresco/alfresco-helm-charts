@@ -48,10 +48,14 @@ tests:
       - failedTemplate:
           errorMessage: environment.LIST_VAR must be a string, number, or boolean (got slice)
 
-  - it: should fail naming the key when a value is null
+  - it: should not render a null value
     set:
       environment:
         NULL_VAR: null
+        KEPT_VAR: kept
     asserts:
-      - failedTemplate:
-          errorMessage: environment.NULL_VAR must be a string, number, or boolean (got invalid)
+      - notExists:
+          path: data.NULL_VAR
+      - equal:
+          path: data.KEPT_VAR
+          value: kept
