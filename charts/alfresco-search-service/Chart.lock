@@ -1,9 +1,9 @@
 dependencies:
 - name: alfresco-insight-zeppelin
   repository: ""
-  version: 4.8.0-alpha.0
+  version: 4.8.0
 - name: alfresco-common
   repository: https://alfresco.github.io/alfresco-helm-charts/
-  version: 6.0.0-alpha.3
-digest: sha256:bd0a02bddf7cd340adb2cf0457e24764fe6db235778fcdf4799ba9fd2380dc2c
-generated: "2026-12-08T15:30:46.364195+05:30"
+  version: 6.0.0
+digest: sha256:e63ade9b64396858d229683edc654513ce0a3b02cc7cca29f2059be5c11a8b77
+generated: "2026-12-10T17:39:06.295987319Z"

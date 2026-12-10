@@ -2,9 +2,9 @@ apiVersion: v2
 name: alfresco-repository
 description: Alfresco content repository Helm chart
 type: application
-version: 2.1.0-alpha.1
-appVersion: 26.2.2
+version: 2.1.0
+appVersion: 26.3.0
 dependencies:
   - name: alfresco-common
-    version: 6.0.0-alpha.3
+    version: 6.0.0
     repository: https://alfresco.github.io/alfresco-helm-charts/

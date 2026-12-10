@@ -13,7 +13,7 @@ deps:
   elasticsearch:
     chart: elastic
     repository: https://alfresco.github.io/alfresco-helm-charts/
-    version: 0.7.0
+    version: 0.8.0
 
 charts:
   activemq: []

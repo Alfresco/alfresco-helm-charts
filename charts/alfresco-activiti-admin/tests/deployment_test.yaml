@@ -93,7 +93,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: quay.io/alfresco/alfresco-process-services-admin:26.2.0
+          value: quay.io/alfresco/alfresco-process-services-admin:26.3.0
       - equal:
           path: spec.template.spec.containers[0].imagePullPolicy
           value: IfNotPresent

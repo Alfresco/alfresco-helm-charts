@@ -3,9 +3,9 @@ apiVersion: v2
 name: alfresco-search-enterprise
 description: A Helm chart for deploying Alfresco Elasticsearch connector
 type: application
-version: 5.5.0-alpha.1
-appVersion: 5.9.0
+version: 5.5.0
+appVersion: 5.10.0
 dependencies:
   - name: alfresco-common
-    version: 6.0.0-alpha.3
+    version: 6.0.0
     repository: https://alfresco.github.io/alfresco-helm-charts/
