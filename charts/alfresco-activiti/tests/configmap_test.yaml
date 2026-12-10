@@ -1,0 +1,61 @@
+---
+suite: test activiti env configmap
+templates:
+  - configmap.yaml
+tests:
+  - it: should evaluate templates in environment values
+    set:
+      environment:
+        TEMPLATED_VAR: "{{ .Release.Name }}-suffix"
+    asserts:
+      - equal:
+          path: data.TEMPLATED_VAR
+          value: RELEASE-NAME-suffix
+
+  - it: should render non-string environment values as strings
+    set:
+      environment:
+        INT_VAR: 30
+        BOOL_VAR: true
+        FLOAT_VAR: 1.5
+    asserts:
+      - equal:
+          path: data.INT_VAR
+          value: "30"
+      - equal:
+          path: data.BOOL_VAR
+          value: "true"
+      - equal:
+          path: data.FLOAT_VAR
+          value: "1.5"
+
+  - it: should fail naming the key when a value is a map
+    set:
+      environment:
+        MAP_VAR:
+          value: 8080
+    asserts:
+      - failedTemplate:
+          errorMessage: environment.MAP_VAR must be a string, number, or boolean (got map)
+
+  - it: should fail naming the key when a value is a list
+    set:
+      environment:
+        LIST_VAR:
+          - one
+          - two
+    asserts:
+      - failedTemplate:
+          errorMessage: environment.LIST_VAR must be a string, number, or boolean (got slice)
+
+  - it: should not render a null value
+    set:
+      environment:
+        NULL_VAR: null
+        KEPT_VAR: kept
+    asserts:
+      - notExists:
+          path: data.NULL_VAR
+      - equal:
+          path: data.KEPT_VAR
+          value: kept
