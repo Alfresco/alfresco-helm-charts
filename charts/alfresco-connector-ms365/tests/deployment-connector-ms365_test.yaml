@@ -116,3 +116,45 @@ tests:
             periodSeconds: 20
             failureThreshold: 1
             timeoutSeconds: 10
+
+  - it: should render nodeSelector and tolerations when set
+    set:
+      nodeSelector:
+        disktype: ssd
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: ms365
+          effect: NoSchedule
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: dedicated
+              operator: Equal
+              value: ms365
+              effect: NoSchedule
+
+  - it: should omit nodeSelector, affinity and tolerations when unset
+    set:
+      affinity: null
+    asserts:
+      - notExists:
+          path: spec.template.spec.nodeSelector
+      - notExists:
+          path: spec.template.spec.affinity
+      - notExists:
+          path: spec.template.spec.tolerations
+
+  - it: should omit the config checksum annotation with an existing configmap
+    set:
+      repository:
+        existingConfigMap:
+          name: myns/mycm
+    asserts:
+      - notExists:
+          path: spec.template.metadata.annotations.checksum/config

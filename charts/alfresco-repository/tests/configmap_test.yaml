@@ -180,3 +180,23 @@ tests:
           pattern: |-
             (^\s*|[^\s]\s+)-Delasticsearch\.customProp2=bar($|\s)
         template: configmap-repository.yaml
+
+  - it: should pass secret keys as system properties when purpose is property
+    template: configmap-repository.yaml
+    set:
+      configuration:
+        repository:
+          existingSecrets:
+            - name: my-secret
+              purpose: property:my.custom.prop
+              key: MY_SECRET_ENV
+            - name: license-secret
+              purpose: acs-license
+              key: license.lic
+    asserts:
+      - matchRegex:
+          path: data.CATALINA_OPTS
+          pattern: -Dmy.custom.prop="\$MY_SECRET_ENV"
+      - notMatchRegex:
+          path: data.CATALINA_OPTS
+          pattern: license

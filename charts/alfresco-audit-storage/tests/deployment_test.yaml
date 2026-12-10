@@ -201,3 +201,87 @@ tests:
           path: spec.template.metadata.annotations
           content:
             alfresco-helm-charts.github.io/test: annotate-pods
+
+  - it: should render pod labels
+    set:
+      podLabels:
+        my-pod-label: pod-value
+    asserts:
+      - equal:
+          path: spec.template.metadata.labels["my-pod-label"]
+          value: pod-value
+
+  - it: should render scheduling constraints
+    set:
+      nodeSelector:
+        disktype: ssd
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: zone
+                    operator: In
+                    values: [a]
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: alfresco
+          effect: NoSchedule
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].key
+          value: zone
+      - equal:
+          path: spec.template.spec.tolerations[0].key
+          value: dedicated
+
+  - it: should not render scheduling constraints, volumes nor mounts by default
+    set:
+      nodeSelector: null
+      affinity: null
+      tolerations: null
+      volumes: null
+      volumeMounts: null
+    asserts:
+      - notExists:
+          path: spec.template.spec.nodeSelector
+      - notExists:
+          path: spec.template.spec.affinity
+      - notExists:
+          path: spec.template.spec.tolerations
+      - notExists:
+          path: spec.template.spec.volumes
+      - notExists:
+          path: spec.template.spec.containers[0].volumeMounts
+
+  - it: should render extra volumes and mounts
+    set:
+      volumes:
+        - name: extra
+          emptyDir: {}
+      volumeMounts:
+        - name: extra
+          mountPath: /extra
+    asserts:
+      - equal:
+          path: spec.template.spec.volumes[0].name
+          value: extra
+      - equal:
+          path: spec.template.spec.containers[0].volumeMounts[0].mountPath
+          value: /extra
+
+  - it: should render extra environment variables
+    set:
+      environment:
+        MY_VAR: my-value
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MY_VAR
+            value: my-value

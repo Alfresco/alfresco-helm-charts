@@ -424,3 +424,28 @@ tests:
             name: CUSTOM_METADATA_ENV
             value: custom_value
         documentIndex: 2
+
+  - it: render tolerations when set and omit them by default
+    values: *testvalues
+    set:
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: search
+          effect: NoSchedule
+    asserts:
+      - equal:
+          path: spec.template.spec.tolerations[0].key
+          value: dedicated
+        template: deployment.yaml
+      - equal:
+          path: spec.template.spec.tolerations[0].effect
+          value: NoSchedule
+        template: deployment.yaml
+
+  - it: should not render tolerations by default
+    values: *testvalues
+    template: deployment.yaml
+    asserts:
+      - notExists:
+          path: spec.template.spec.tolerations

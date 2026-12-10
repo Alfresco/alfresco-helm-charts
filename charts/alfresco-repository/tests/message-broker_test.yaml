@@ -40,3 +40,42 @@ tests:
       - hasDocuments:
           count: 0
         template: secret-message-broker.yaml
+
+  - it: should render a secret when username and password are provided
+    set:
+      configuration:
+        messageBroker:
+          username: admin
+          password: s3cret
+    asserts:
+      - isKind:
+          of: Secret
+        template: secret-message-broker.yaml
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-secret-mq
+        template: secret-message-broker.yaml
+      - equal:
+          path: data.BROKER_USERNAME
+          value: YWRtaW4=
+        template: secret-message-broker.yaml
+      - equal:
+          path: data.BROKER_PASSWORD
+          value: czNjcmV0
+        template: secret-message-broker.yaml
+
+  - it: should not render a secret when only the username is provided
+    set:
+      configuration:
+        messageBroker:
+          username: admin
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: secret-message-broker.yaml
+
+  - it: should not render a secret when no credentials are provided
+    asserts:
+      - hasDocuments:
+          count: 0
+        template: secret-message-broker.yaml

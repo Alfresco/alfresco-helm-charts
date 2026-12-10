@@ -289,3 +289,20 @@ tests:
           value:
             maxSurge: 2
             maxUnavailable: 1
+  - it: should render command and args when command is set
+    set:
+      command: ["/bin/sh", "-c"]
+      args: ["echo hello"]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: ["/bin/sh", "-c"]
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value: ["echo hello"]
+  - it: should not render command nor args by default
+    asserts:
+      - isNull:
+          path: spec.template.spec.containers[0].command
+      - isNull:
+          path: spec.template.spec.containers[0].args
