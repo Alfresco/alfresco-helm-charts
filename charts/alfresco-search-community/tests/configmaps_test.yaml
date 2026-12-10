@@ -67,3 +67,19 @@ tests:
       - equal:
           path: data.TRANSFORM_URL
           value: http://transform-core-aio:8090/transform/config
+  - it: should fail when elasticsearch url is missing
+    template: configmap-es.yaml
+    set:
+      index:
+        url: null
+    asserts:
+      - failedTemplate:
+          errorMessage: "Please provide elasticsearch connection details as .index.url values or using an .index.existingConfigMap."
+  - it: should fail when elasticsearch url has no host
+    template: configmap-es.yaml
+    set:
+      index:
+        url: "http://"
+    asserts:
+      - failedTemplate:
+          errorMessage: "Please provide elasticsearch connection details as .index.url values or using an .index.existingConfigMap. Invalid URL format missing host. Provided: http://"

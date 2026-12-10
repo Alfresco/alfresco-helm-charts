@@ -1,0 +1,359 @@
+---
+suite: test pod scheduling constraints
+templates:
+  - deployment-filestore.yaml
+  - deployment-imagemagick.yaml
+  - deployment-libreoffice.yaml
+  - deployment-pdfrenderer.yaml
+  - deployment-tika.yaml
+  - deployment-transform-misc.yaml
+  - deployment-transform-router.yaml
+  - config-filestore.yaml
+  - config-imagemagick.yaml
+  - config-libreoffice.yaml
+  - config-pdfrenderer.yaml
+  - config-tika.yaml
+  - config-transform-misc.yaml
+  - config-transform-router.yaml
+  - secret-messagebroker.yaml
+
+tests:
+  - it: should render nodeSelector, affinity and tolerations for every component
+    values: &testvalues
+      - values/test_values.yaml
+    set:
+      filestore:
+        nodeSelector:
+          disktype: ssd
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: zone
+                      operator: In
+                      values:
+                        - "{{ .Release.Name }}-filestore"
+        tolerations:
+          - key: dedicated
+            operator: Equal
+            value: filestore
+            effect: NoSchedule
+      imagemagick:
+        nodeSelector:
+          disktype: ssd
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: zone
+                      operator: In
+                      values:
+                        - "{{ .Release.Name }}-imagemagick"
+        tolerations:
+          - key: dedicated
+            operator: Equal
+            value: imagemagick
+            effect: NoSchedule
+      libreoffice:
+        nodeSelector:
+          disktype: ssd
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: zone
+                      operator: In
+                      values:
+                        - "{{ .Release.Name }}-libreoffice"
+        tolerations:
+          - key: dedicated
+            operator: Equal
+            value: libreoffice
+            effect: NoSchedule
+      pdfrenderer:
+        nodeSelector:
+          disktype: ssd
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: zone
+                      operator: In
+                      values:
+                        - "{{ .Release.Name }}-pdfrenderer"
+        tolerations:
+          - key: dedicated
+            operator: Equal
+            value: pdfrenderer
+            effect: NoSchedule
+      tika:
+        nodeSelector:
+          disktype: ssd
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: zone
+                      operator: In
+                      values:
+                        - "{{ .Release.Name }}-tika"
+        tolerations:
+          - key: dedicated
+            operator: Equal
+            value: tika
+            effect: NoSchedule
+      transformmisc:
+        nodeSelector:
+          disktype: ssd
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: zone
+                      operator: In
+                      values:
+                        - "{{ .Release.Name }}-transformmisc"
+        tolerations:
+          - key: dedicated
+            operator: Equal
+            value: transformmisc
+            effect: NoSchedule
+      transformrouter:
+        nodeSelector:
+          disktype: ssd
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - key: zone
+                      operator: In
+                      values:
+                        - "{{ .Release.Name }}-transformrouter"
+        tolerations:
+          - key: dedicated
+            operator: Equal
+            value: transformrouter
+            effect: NoSchedule
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+        template: deployment-filestore.yaml
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]
+          value: RELEASE-NAME-filestore
+        template: deployment-filestore.yaml
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: dedicated
+              operator: Equal
+              value: filestore
+              effect: NoSchedule
+        template: deployment-filestore.yaml
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+        template: deployment-imagemagick.yaml
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]
+          value: RELEASE-NAME-imagemagick
+        template: deployment-imagemagick.yaml
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: dedicated
+              operator: Equal
+              value: imagemagick
+              effect: NoSchedule
+        template: deployment-imagemagick.yaml
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+        template: deployment-libreoffice.yaml
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]
+          value: RELEASE-NAME-libreoffice
+        template: deployment-libreoffice.yaml
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: dedicated
+              operator: Equal
+              value: libreoffice
+              effect: NoSchedule
+        template: deployment-libreoffice.yaml
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+        template: deployment-pdfrenderer.yaml
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]
+          value: RELEASE-NAME-pdfrenderer
+        template: deployment-pdfrenderer.yaml
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: dedicated
+              operator: Equal
+              value: pdfrenderer
+              effect: NoSchedule
+        template: deployment-pdfrenderer.yaml
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+        template: deployment-tika.yaml
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]
+          value: RELEASE-NAME-tika
+        template: deployment-tika.yaml
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: dedicated
+              operator: Equal
+              value: tika
+              effect: NoSchedule
+        template: deployment-tika.yaml
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+        template: deployment-transform-misc.yaml
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]
+          value: RELEASE-NAME-transformmisc
+        template: deployment-transform-misc.yaml
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: dedicated
+              operator: Equal
+              value: transformmisc
+              effect: NoSchedule
+        template: deployment-transform-misc.yaml
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value:
+            disktype: ssd
+        template: deployment-transform-router.yaml
+      - equal:
+          path: spec.template.spec.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms[0].matchExpressions[0].values[0]
+          value: RELEASE-NAME-transformrouter
+        template: deployment-transform-router.yaml
+      - equal:
+          path: spec.template.spec.tolerations
+          value:
+            - key: dedicated
+              operator: Equal
+              value: transformrouter
+              effect: NoSchedule
+        template: deployment-transform-router.yaml
+
+  - it: should omit nodeSelector, affinity and tolerations when empty
+    values: *testvalues
+    set:
+      filestore:
+        nodeSelector: {}
+        affinity: null
+        tolerations: []
+      imagemagick:
+        nodeSelector: {}
+        affinity: null
+        tolerations: []
+      libreoffice:
+        nodeSelector: {}
+        affinity: null
+        tolerations: []
+      pdfrenderer:
+        nodeSelector: {}
+        affinity: null
+        tolerations: []
+      tika:
+        nodeSelector: {}
+        affinity: null
+        tolerations: []
+      transformmisc:
+        nodeSelector: {}
+        affinity: null
+        tolerations: []
+      transformrouter:
+        nodeSelector: {}
+        affinity: null
+        tolerations: []
+    asserts:
+      - notExists:
+          path: spec.template.spec.nodeSelector
+        template: deployment-filestore.yaml
+      - notExists:
+          path: spec.template.spec.affinity
+        template: deployment-filestore.yaml
+      - notExists:
+          path: spec.template.spec.tolerations
+        template: deployment-filestore.yaml
+      - notExists:
+          path: spec.template.spec.nodeSelector
+        template: deployment-imagemagick.yaml
+      - notExists:
+          path: spec.template.spec.affinity
+        template: deployment-imagemagick.yaml
+      - notExists:
+          path: spec.template.spec.tolerations
+        template: deployment-imagemagick.yaml
+      - notExists:
+          path: spec.template.spec.nodeSelector
+        template: deployment-libreoffice.yaml
+      - notExists:
+          path: spec.template.spec.affinity
+        template: deployment-libreoffice.yaml
+      - notExists:
+          path: spec.template.spec.tolerations
+        template: deployment-libreoffice.yaml
+      - notExists:
+          path: spec.template.spec.nodeSelector
+        template: deployment-pdfrenderer.yaml
+      - notExists:
+          path: spec.template.spec.affinity
+        template: deployment-pdfrenderer.yaml
+      - notExists:
+          path: spec.template.spec.tolerations
+        template: deployment-pdfrenderer.yaml
+      - notExists:
+          path: spec.template.spec.nodeSelector
+        template: deployment-tika.yaml
+      - notExists:
+          path: spec.template.spec.affinity
+        template: deployment-tika.yaml
+      - notExists:
+          path: spec.template.spec.tolerations
+        template: deployment-tika.yaml
+      - notExists:
+          path: spec.template.spec.nodeSelector
+        template: deployment-transform-misc.yaml
+      - notExists:
+          path: spec.template.spec.affinity
+        template: deployment-transform-misc.yaml
+      - notExists:
+          path: spec.template.spec.tolerations
+        template: deployment-transform-misc.yaml
+      - notExists:
+          path: spec.template.spec.nodeSelector
+        template: deployment-transform-router.yaml
+      - notExists:
+          path: spec.template.spec.affinity
+        template: deployment-transform-router.yaml
+      - notExists:
+          path: spec.template.spec.tolerations
+        template: deployment-transform-router.yaml
