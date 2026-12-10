@@ -2,7 +2,7 @@
 apiVersion: v2
 description: Alfresco Sync Service
 version: 8.1.0-alpha.1
-appVersion: 5.3.7
+appVersion: 5.4.0
 keywords:
   - syncservice
   - alfresco

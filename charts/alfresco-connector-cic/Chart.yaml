@@ -3,7 +3,7 @@ name: alfresco-connector-cic
 description: A Helm chart for deploying Alfresco connector cic services
 type: application
 version: 0.2.0-alpha.1
-appVersion: 1.0.3
+appVersion: 1.0.4
 dependencies:
   - name: alfresco-common
     version: 6.0.0-alpha.3

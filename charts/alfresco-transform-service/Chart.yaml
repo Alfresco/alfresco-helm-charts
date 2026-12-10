@@ -3,7 +3,7 @@ name: alfresco-transform-service
 description: A Helm chart for deploying Alfresco Transform Services
 type: application
 version: 2.10.0-alpha.1
-appVersion: 4.4.5
+appVersion: 4.5.0
 dependencies:
   - name: alfresco-common
     version: 6.0.0-alpha.3
