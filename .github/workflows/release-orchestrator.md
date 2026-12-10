@@ -54,7 +54,9 @@ safe-outputs:
       - "charts/**/Chart.lock"
       - "charts/**/values.yaml"
       - "charts/**/README.md"
+      - "charts/**/tests/*.yaml"
       - "test-deps.yaml"
+      - "UPGRADES.md"
     protected-files:
       policy: request_review
       exclude: ["README.md"]
@@ -590,6 +592,8 @@ helm dependency update charts/<chart-name> 2>/dev/null || true
 git add charts/<chart-name>/Chart.lock
 git diff --cached --quiet || git commit -m "chore: update Chart.lock for <chart-name>"
 ```
+
+If a unit test in `charts/**/tests/*.yaml` asserts a value changed by the updatecli bumps (for example a default image tag), update the assertion to the new value. For each major bump, document the breaking change in `UPGRADES.md`. These are the only files outside chart metadata, lock files, values and READMEs that the release PR may change.
 
 ### C4. Create the release PR
 
