@@ -3198,6 +3198,17 @@ entries:
     version: 0.1.0-alpha.0
   alfresco-common:
   - apiVersion: v2
+    created: "2026-12-10T14:45:18.783221978Z"
+    description: 'A helper subchart to avoid duplication in alfresco charts and set
+      common external dependencies '
+    digest: b0b39b41f556d49c2b459d5fdaf90dc318ef3c21ea501673999f7d54b158fe60
+    icon: https://avatars0.githubusercontent.com/u/391127?s=200&v=4
+    name: alfresco-common
+    type: library
+    urls:
+    - https://github.com/Alfresco/alfresco-helm-charts/releases/download/alfresco-common-6.0.0/alfresco-common-6.0.0.tgz
+    version: 6.0.0
+  - apiVersion: v2
     created: "2026-12-08T06:20:04.66945024Z"
     description: 'A helper subchart to avoid duplication in alfresco charts and set
       common external dependencies '
@@ -13181,4 +13192,4 @@ entries:
     urls:
     - https://github.com/Alfresco/alfresco-helm-charts/releases/download/postgres-0.1.0/postgres-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-10T10:30:51.865005543Z"
+generated: "2026-12-10T14:45:18.784795386Z"
