@@ -509,6 +509,21 @@ entries:
   alfresco-activiti:
   - apiVersion: v2
     appVersion: 26.2.0
+    created: "2026-12-10T10:17:00.517899724Z"
+    dependencies:
+    - name: alfresco-common
+      repository: https://alfresco.github.io/alfresco-helm-charts/
+      version: 5.1.0
+    description: A Helm chart for Alfresco Activiti
+    digest: 9ad606f7cc30f8edb9faffda5583cabd40a3837f971f4817301a6027f970a020
+    icon: https://avatars0.githubusercontent.com/u/391127?s=200&v=4
+    name: alfresco-activiti
+    type: application
+    urls:
+    - https://github.com/Alfresco/alfresco-helm-charts/releases/download/alfresco-activiti-0.15.0-alpha.0/alfresco-activiti-0.15.0-alpha.0.tgz
+    version: 0.15.0-alpha.0
+  - apiVersion: v2
+    appVersion: 26.2.0
     created: "2026-07-23T09:23:37.047446928Z"
     dependencies:
     - name: alfresco-common
@@ -1016,6 +1031,21 @@ entries:
     - https://github.com/Alfresco/alfresco-helm-charts/releases/download/alfresco-activiti-0.1.0-alpha.0/alfresco-activiti-0.1.0-alpha.0.tgz
     version: 0.1.0-alpha.0
   alfresco-activiti-admin:
+  - apiVersion: v2
+    appVersion: 26.2.0
+    created: "2026-12-10T10:17:00.726793336Z"
+    dependencies:
+    - name: alfresco-common
+      repository: https://alfresco.github.io/alfresco-helm-charts/
+      version: 5.1.0
+    description: A Helm chart for Alfresco Activiti
+    digest: b9154efbc866d66fc20268dd645b70f95eebb5e406d93fa6507721fbdaaf8cce
+    icon: https://avatars0.githubusercontent.com/u/391127?s=200&v=4
+    name: alfresco-activiti-admin
+    type: application
+    urls:
+    - https://github.com/Alfresco/alfresco-helm-charts/releases/download/alfresco-activiti-admin-0.16.0-alpha.1/alfresco-activiti-admin-0.16.0-alpha.1.tgz
+    version: 0.16.0-alpha.1
   - apiVersion: v2
     appVersion: 26.2.0
     created: "2026-12-08T17:56:06.856965659Z"
@@ -13031,4 +13061,4 @@ entries:
     urls:
     - https://github.com/Alfresco/alfresco-helm-charts/releases/download/postgres-0.1.0/postgres-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-09T15:34:01.301908182Z"
+generated: "2026-12-10T10:17:00.728279544Z"
