@@ -1,8 +1,8 @@
 ---
 apiVersion: v2
 description: Alfresco Sync Service
-version: 8.1.0-alpha.1
-appVersion: 5.3.7
+version: 8.1.0
+appVersion: 5.4.0
 keywords:
   - syncservice
   - alfresco
@@ -14,5 +14,5 @@ sources:
 icon: https://avatars0.githubusercontent.com/u/391127?s=200&v=4
 dependencies:
   - name: alfresco-common
-    version: 6.0.0-alpha.3
+    version: 6.0.0
     repository: https://alfresco.github.io/alfresco-helm-charts/

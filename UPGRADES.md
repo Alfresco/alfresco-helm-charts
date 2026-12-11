@@ -13,14 +13,27 @@ Below is a list of deprecations in our charts which will be removed in the next 
 
 # Breaking changes
 
+## activemq 5.0.0, postgres 1.0.0 and elastic 1.0.0
+
+These charts upgrade their `alfresco-common` dependency from 5.1.0 to 6.0.0.
+Review the `alfresco-common` 6.0.0 security-context changes below before upgrading:
+an explicit empty `securityContext: {}` or `podSecurityContext: {}` no longer
+inherits the hardened defaults. Remove the empty override or use `null` to retain
+the defaults; keep `{}` only when intentionally opting out.
+
+The application versions are unchanged. These major chart bumps account for the
+incompatible library dependency, not an ActiveMQ, PostgreSQL or Elasticsearch
+application upgrade.
+
 ## alfresco-common 6.0.0 (first available in 6.0.0-alpha.3)
 
-Charts affected are those depending on `alfresco-common` 6.x: alfresco-adf-app,
+Charts affected are those depending on `alfresco-common` 6.x: activemq,
+alfresco-activiti, alfresco-activiti-admin, alfresco-adf-app,
 alfresco-ai-transformer, alfresco-audit-storage, alfresco-connector-cic,
 alfresco-connector-ms365, alfresco-connector-msteams, alfresco-repository,
 alfresco-search-community, alfresco-search-enterprise, alfresco-search-service
 (and its alfresco-insight-zeppelin subchart), alfresco-share,
-alfresco-sync-service and alfresco-transform-service.
+alfresco-sync-service, alfresco-transform-service, elastic and postgres.
 
 ### Empty `securityContext` / `podSecurityContext` no longer apply the defaults
 

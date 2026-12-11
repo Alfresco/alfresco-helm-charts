@@ -2,9 +2,9 @@ apiVersion: v2
 name: alfresco-connector-msteams
 description: A Helm chart for deploying Alfresco connector msteams service
 type: application
-version: 2.9.0-alpha.0
-appVersion: 2.1.5
+version: 2.9.0
+appVersion: 2.1.6
 dependencies:
   - name: alfresco-common
-    version: 6.0.0-alpha.3
+    version: 6.0.0
     repository: https://alfresco.github.io/alfresco-helm-charts/
