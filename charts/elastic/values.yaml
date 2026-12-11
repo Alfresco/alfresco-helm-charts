@@ -22,6 +22,11 @@ elasticsearch:
   # the `alfresco` index itself: if an indexing write auto-creates it first, it
   # gets dynamic mappings and searches silently miss documents.
   autoCreateIndex: "-alfresco,+*"
+  # -- Indices that reject documents with unmapped fields until their owner
+  # sets mappings. Stops indexing writes from guessing field types in the gap
+  # between the Alfresco repository creating the `alfresco` index and mapping it.
+  strictMappingIndices:
+    - alfresco
   credentials:
     enabled: false
     username: elastic

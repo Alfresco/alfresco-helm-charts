@@ -50,6 +50,20 @@ spec:
                   name: {{ include "elastic.es-secret-name" . }}
                   key: {{ .Values.elasticsearch.credentials.existingSecret.passwordKey | default "password" }}
           {{- end }}
+          {{- with .Values.elasticsearch.strictMappingIndices }}
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - sh
+                  - -c
+                  - >-
+                    until curl -sf -o /dev/null
+                    -X PUT localhost:9200/_index_template/strict-until-mapped
+                    -H 'Content-Type: application/json'
+                    -d '{"index_patterns":{{ toJson . }},"template":{"mappings":{"dynamic":"strict"}}}';
+                    do sleep 1; done
+          {{- end }}
           ports:
             - name: http
               containerPort: 9200

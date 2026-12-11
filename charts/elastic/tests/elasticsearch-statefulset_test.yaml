@@ -52,3 +52,35 @@ tests:
           content:
             name: action.auto_create_index
             value: "true"
+
+  - it: should reject documents with unmapped fields in the alfresco index until it has mappings
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].lifecycle.postStart.exec.command[0]
+          value: sh
+      - matchRegex:
+          path: spec.template.spec.containers[0].lifecycle.postStart.exec.command[2]
+          pattern: 'PUT localhost:9200/_index_template/strict-until-mapped'
+      - matchRegex:
+          path: spec.template.spec.containers[0].lifecycle.postStart.exec.command[2]
+          pattern: '"index_patterns":\["alfresco"\]'
+      - matchRegex:
+          path: spec.template.spec.containers[0].lifecycle.postStart.exec.command[2]
+          pattern: '"dynamic":"strict"'
+
+  - it: should allow choosing which indices reject unmapped fields
+    set:
+      elasticsearch.strictMappingIndices:
+        - alfresco
+        - other
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].lifecycle.postStart.exec.command[2]
+          pattern: '"index_patterns":\["alfresco","other"\]'
+
+  - it: should not add a startup hook when no index is listed
+    set:
+      elasticsearch.strictMappingIndices: []
+    asserts:
+      - notExists:
+          path: spec.template.spec.containers[0].lifecycle
