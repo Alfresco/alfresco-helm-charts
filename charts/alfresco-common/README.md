@@ -26,4 +26,3 @@ and `securityContext` values of a component:
 
 Charts using these helpers must therefore default the values to `null` (not
 `{}`) in their `values.yaml`, otherwise the defaults would never apply.
-
