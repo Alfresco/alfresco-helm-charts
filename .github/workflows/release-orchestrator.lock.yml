@@ -699,7 +699,7 @@ jobs:
           name: activation
           path: /tmp/gh-aw
       - name: Install helm-docs
-        uses: Alfresco/alfresco-build-tools/.github/actions/setup-helm-docs@b61c27f89f3cd6c26cf37bec6d13e9bd8c913398 # v19.21.0
+        uses: Alfresco/alfresco-build-tools/.github/actions/setup-helm-docs@bc83ce4d3adcca77baf64c2974584bc1209b7104 # v19.27.1
 
       - name: Configure Git credentials
         env:
